@@ -338,8 +338,5 @@ def cli(action: str, print_only: bool = False, dialogs: bool = False) -> int:
     except (RuntimeError, OSError) as e:
         _tell(f"Couldn't change unlocking from the phone:\n{e}", dialogs, error=True)
         return 1
-    if print_only:
-        print(link, flush=True)
-    else:
-        show_link(link)
+    show_link(link)
     return 0
