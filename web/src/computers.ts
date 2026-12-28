@@ -49,6 +49,7 @@ let state: ComputersState = { rows: null, error: '' }
 const listeners = new Set<() => void>()
 const thumbUrls = new Map<string, string>()
 let timer: ReturnType<typeof setInterval> | undefined
+let soon: ReturnType<typeof setTimeout>[] = []
 let users = 0
 
 function set(next: Partial<ComputersState>) {
@@ -111,12 +112,15 @@ export const computers = {
     if (users++ === 0) {
       void refresh()
       timer = setInterval(refresh, 15_000)
+      // a computer that was just paired restarts Lapwing and is back within seconds: don't show it offline for 15
+      soon = [2_000, 4_000, 7_000, 10_000].map((ms) => setTimeout(refresh, ms))
       addEventListener('focus', onFocus)
     }
     return () => {
       listeners.delete(l)
       if (--users === 0) {
         clearInterval(timer)
+        soon.forEach(clearTimeout)
         removeEventListener('focus', onFocus)
       }
     }

@@ -27,6 +27,8 @@ vi.mock('../src/store', async () => {
       }
       return db.get('identity')
     },
+    clientIdFor: async (c: { clientId: string }) => c.clientId,
+    newIdentity: () => void db.delete('identity'), // Safari: gone after every page load
     saveComputer: async (id: string, c: unknown) => void db.set(`computer:${id}`, c),
     computerKeys: async (id: string) => db.get(`computer:${id}`),
   }
@@ -35,7 +37,8 @@ vi.mock('../src/store', async () => {
 const { register, devices } = await import('../src/api')
 const { parsePairing, pairWith } = await import('../src/pair')
 const { ControlSocket } = await import('../src/socket')
-const { computerKeys, identity } = await import('../src/store')
+const store = await import('../src/store')
+const { clientIdFor, computerKeys, identity } = store
 const { b64d, b64ue, channelKeys, claimMac, hex, hmacSha256, PairKeys, pairKey, rawPub, sha256, transcript, x25519Shared } = await import(
   '../src/e2ee'
 )
@@ -146,11 +149,16 @@ describe('browser client end to end', () => {
       })
     })
 
+    // the page is loaded again; in Safari this browser's identity is a new one then, the pairing must still work
+    ;(store as unknown as { newIdentity(): void }).newIdentity()
+    expect((await identity()).id).not.toBe(me.id)
+
     // the browser connects with its stored keys and asks for the screen
     const stored = await computerKeys(deviceId)
     const got: { type: string; payload: Record<string, unknown> }[] = []
+    const clientId = await clientIdFor(stored!)
     const keyArrived = new Promise<void>((resolve) => {
-      const s = new ControlSocket(() => socketUrl(deviceId), new PairKeys(stored!.keys, deviceId, me.id), {
+      const s = new ControlSocket(() => socketUrl(deviceId), new PairKeys(stored!.keys, deviceId, clientId), {
         onConnection: (up) => {
           if (up) void s.send('stream.start', {})
         },

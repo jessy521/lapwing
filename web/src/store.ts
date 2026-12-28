@@ -3,8 +3,11 @@
  * them, but nothing can read the key bytes out.
  *
  *   identity            {priv: CryptoKey, pub: Uint8Array, id}   one X25519 key pair per browser profile
- *   computer:<device>   {keys: ChannelKeys, name}               one entry per paired computer
+ *   computer:<device>   {keys: ChannelKeys, name, clientId}     one entry per paired computer
  *   thumb:<device>      Blob (JPEG)                             the last picture this browser saw of it
+ *
+ * Safari doesn't give a stored X25519 private key back (AES and HMAC keys are fine), so there the identity is new on
+ * every page load. A computer knows this browser by the identity it was paired with: that id is kept with its keys.
  */
 import { type ChannelKeys, clientIdOf, rawPub, UnsupportedBrowser, x25519Supported } from './e2ee'
 
@@ -60,9 +63,13 @@ export async function identity(): Promise<Identity> {
 export interface Computer {
   keys: ChannelKeys
   name: string
+  /** the client id this computer knows this browser by; missing in pairings saved before 2026-12-28 */
+  clientId?: string
 }
 
 export const computerKeys = (deviceId: string) => get<Computer>(`computer:${deviceId}`)
+/** The id to use with a paired computer: the one it was paired with, not today's identity (see above). */
+export const clientIdFor = async (c: Computer) => c.clientId ?? (await identity()).id
 export const saveComputer = (deviceId: string, c: Computer) => put(`computer:${deviceId}`, c)
 export async function forgetComputer(deviceId: string) {
   await tx('readwrite', (s) => s.delete(`computer:${deviceId}`))
