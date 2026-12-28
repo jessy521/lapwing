@@ -2,15 +2,15 @@ import styles from './Features.module.css';
 import { Words } from './Words';
 
 const MORE = [
-  { title: 'File transfer', text: 'Send photos and documents to your computer from your phone or browser, or pull any file back.' },
+  { title: 'File transfer', text: 'Send photos and documents to your computer from the browser, or pull any file back.' },
   { title: 'Clipboard sync', text: 'Copy on one device, paste on the other. Text moves both ways while you work.' },
   { title: 'Screen vision', text: 'Lapwing looks at the screen and clicks by position when an app has no other way in.' },
   { title: 'Your tools via MCP', text: 'Plug in your own MCP servers and Lapwing can use their tools too.' },
-  { title: 'Unlock from your phone', text: 'Unlock your Windows PC from the phone with a key that never leaves it.' },
-  { title: 'Wake from sleep', text: 'Wake a sleeping Mac from the phone app, then carry on where you left off.' },
+  { title: 'Privacy curtain', text: 'Black out the computer’s own screen and block its keyboard while you work on it from somewhere else.' },
+  { title: 'Wake from sleep', text: 'Wake a sleeping Mac from the browser, then carry on where you left off.' },
   { title: 'Media and volume', text: 'Play, pause, skip and change the volume without getting off the couch.' },
   { title: 'Pick your model', text: 'Run it free on a local Ollama model or free Gemini and Groq keys, or add your Claude key for the most capable assistant. Keys stay in your keychain.' },
-  { title: 'Desktop panel', text: 'One window on the computer for models, keys, paired phones, activity and MCP servers.' },
+  { title: 'Desktop panel', text: 'One window on the computer for models, keys, paired browsers, activity and MCP servers.' },
 ];
 
 // Lapwing next to the remote desktop apps people know, checked against their public pages in December 2026.
@@ -23,7 +23,7 @@ const COMPARE: { title: string; rows: { label: string; cells: Cell[] }[] }[] = [
     title: 'The remote desktop basics',
     rows: [
       { label: 'See and control the screen', cells: ['yes', 'yes', 'yes', 'yes'] },
-      { label: 'Phone app with touch control', cells: ['yes', 'yes', 'yes', 'yes'] },
+      { label: 'Touch control on a phone', cells: [['yes', 'in the browser'], ['yes', 'app'], ['yes', 'app'], ['yes', 'app']] },
       { label: 'Sound from the computer', cells: ['yes', 'yes', 'yes', ['part', 'Windows hosts']] },
       { label: 'Files both ways', cells: ['yes', 'yes', 'yes', 'yes'] },
       { label: 'Wake a sleeping computer', cells: [['part', 'Mac for now'], ['part', 'paid plans'], 'yes', 'no'] },
@@ -49,6 +49,7 @@ const COMPARE: { title: string; rows: { label: string; cells: Cell[] }[] }[] = [
   {
     title: 'Where others are ahead today',
     rows: [
+      { label: 'Native phone apps', cells: [['no', 'browser only'], 'yes', 'yes', 'yes'] },
       { label: 'Linux computers', cells: [['no', 'macOS and Windows'], 'yes', 'yes', 'yes'] },
       { label: 'One-off sessions for someone else', cells: [['soon', 'guest invites'], 'yes', 'yes', 'yes'] },
     ],
@@ -65,8 +66,8 @@ const WHY = [
     text: 'Others switch permissions on or off for a whole session. Lapwing sets them per folder and per app, and checks every action in its own code.',
   },
   {
-    title: 'Made for your phone',
-    text: 'Speak a request, approve with a tap, take over by touch. At a desk, open the same computers from any browser.',
+    title: 'It’s a website',
+    text: 'Sign in at lapwing.club on whatever is in front of you. Touch on a phone, mouse and keyboard at a desk, always the latest version.',
   },
 ];
 

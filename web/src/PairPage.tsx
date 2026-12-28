@@ -31,7 +31,7 @@ export default function PairPage({ fragment }: { fragment: string }) {
         <div className="card">
           <h2>Pair Safari, or the Home Screen app?</h2>
           <p className="muted">
-            If Lapwing is on your Home Screen, open it there and tap <b>Pair computer</b> to scan this code: it’s paired
+            If Lapwing is on your Home Screen, open it there and tap <b>Pair a computer</b> to scan this code: it’s paired
             separately from the browser.
           </p>
           <button className="primary" onClick={() => setAsking(false)}>

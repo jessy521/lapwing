@@ -167,6 +167,9 @@ export default function Settings() {
           </button>
         </div>
       </div>
+      <p className="group-foot">
+        <a href="/privacy">Privacy</a> · <a href="/delete-account">Delete your account</a>
+      </p>
 
       {confirmForget && (
         <Confirm

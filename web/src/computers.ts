@@ -3,7 +3,7 @@
  * online / asleep), whether this browser is paired with each, and the last picture this browser saw. One shared
  * store, refreshed every 15 s and when the window gets focus.
  */
-import { type Device, devices, renameDevice } from './api'
+import { type Device, devices, removeDevice, renameDevice } from './api'
 import { forgetComputer, pairedIds, thumb } from './store'
 
 export interface ComputerRow {
@@ -94,6 +94,12 @@ export async function forget(id: string) {
   if (url) URL.revokeObjectURL(url)
   thumbUrls.delete(id)
   await refresh()
+}
+
+/** Take a computer off the account (all devices), and drop this browser's keys for it. */
+export async function remove(id: string) {
+  await removeDevice(id)
+  await forget(id)
 }
 
 const onFocus = () => void refresh()

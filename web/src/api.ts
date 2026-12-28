@@ -108,6 +108,9 @@ export const devices = () => call<Device[]>('GET', '/api/devices')
 export const renameDevice = (id: string, name: string) =>
   call<{ id: string; name: string }>('PATCH', `/api/devices/${encodeURIComponent(id)}`, { name })
 
+/** Takes a computer off the account, for every device. It has to be paired again at the computer. */
+export const removeDevice = (id: string) => call<unknown>('DELETE', `/api/devices/${encodeURIComponent(id)}`)
+
 /** Claims a computer's pairing offer for this account. */
 export const claimPairing = (offerId: string, claimToken: string, client: { pub: string; name: string; mac: string }) =>
   call<{ device_id: string; name: string; os: string }>('POST', '/api/pairing/claim', {

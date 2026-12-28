@@ -4,8 +4,8 @@ import styles from './HeroCopy.module.css';
 import { Words } from './Words';
 import { LINKS } from '../links';
 
-// The headline's last word cycles through the ways in.
-const DOORWAYS = ['iPhone.', 'Android.', 'desktop.'];
+// The headline's last word cycles through the places you can open it.
+const DOORWAYS = ['browser.', 'phone.', 'tablet.', 'desktop.'];
 const HOLD = 2.4; // seconds each word stays
 const ROUNDS = 2; // then it settles back on the first word and stops, so the hero doesn't move forever
 
@@ -54,15 +54,15 @@ export function HeroCopy() {
       <div className={styles.column}>
         <div className={styles.badge} data-intro="badge">
           <span className={styles.square} />
-          <span className={`${styles.badgeText} trim`}>End-to-end encrypted · Free AI models or your own key</span>
+          <span className={`${styles.badgeText} trim`}>No app to install · End-to-end encrypted</span>
         </div>
         <h1
           className={`${styles.headline} trim`}
-          aria-label="Open your computer from any iPhone, Android phone or desktop."
+          aria-label="Access your laptop from any browser."
           data-intro="headline"
         >
           <span className={styles.line} aria-hidden>
-            <Words text="Open your computer" />
+            <Words text="Access your laptop" />
           </span>
           <span className={styles.line} aria-hidden>
             <Words text="from any" />{' '}
@@ -74,17 +74,17 @@ export function HeroCopy() {
       </div>
 
       <div className={styles.buttons} data-intro="buttons">
-        <a href="#download" className={`${styles.button} ${styles.solid}`}>
-          <span className="trim">Get Lapwing</span>
+        <a href={LINKS.webApp} className={`${styles.button} ${styles.solid}`}>
+          <span className="trim">Open Lapwing</span>
         </a>
-        <a href={LINKS.webApp} className={`${styles.button} ${styles.outline}`}>
-          <span className="trim">Open in your browser</span>
+        <a href="#download" className={`${styles.button} ${styles.outline}`}>
+          <span className="trim">Set up a computer</span>
         </a>
       </div>
 
       <p className={`${styles.lead} trim`} data-intro="lead">
-        Remote desktop with an AI assistant built in. Control your laptop or PC from your phone or any web
-        browser.
+        Remote desktop that runs in the browser. Sign in at lapwing.club from any phone, tablet or computer, and
+        your own Mac or PC is there, with an AI assistant built in.
       </p>
     </div>
   );

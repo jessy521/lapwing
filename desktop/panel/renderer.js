@@ -263,10 +263,10 @@ const pages = {
       if (!confirm(`Remove ${p.name}? It will no longer be able to reach this computer.`)) return;
       await api('remove_phone', { id: p.id }); changed(`${KIND_NAMES[p.kind] || 'Device'} removed`); show('phones');
     }, 'danger'), { sub: `${KIND_NAMES[p.kind] || 'Phone'} · ${p.added_by ? `added by ${p.added_by},` : 'paired'} ${when(p.added)}` }))
-      : [el('div', { class: 'empty', text: 'Pair your phone, or a web browser on another computer, to reach this computer and see its screen.' })];
+      : [el('div', { class: 'empty', text: 'Pair the browser on your phone, tablet or another computer. Then open lapwing.club there to see and use this computer.' })];
     return [
       group('Paired devices', rows, 'Everything between a device and this computer is end-to-end encrypted.'),
-      el('div', { class: 'actions' }, btn('Pair a browser…', pairBrowser), btn('Pair a phone…', pairPhone, 'default')),
+      el('div', { class: 'actions' }, btn('Pair a browser…', pairBrowser, 'default')),
       group('Guests', guestRows.length ? guestRows : [el('div', { class: 'empty', text: 'Let someone see your screen for a while, from a link: no account, and you let them in here when they open it.' })],
         'A guest sees your screen (Lapwing itself is always hidden) and can use only the apps you pick. No files, folders or agent.'),
       el('div', { class: 'actions' }, btn('Invite someone…', inviteSomeone)),
@@ -276,11 +276,11 @@ const pages = {
   async permissions() {
     const r = await api('policy_get');
     if (!r.phones.length) {
-      return group('', [el('div', { class: 'empty', text: 'Pair a phone or a browser first (Devices). Then choose here what it may see and use on this computer.' })]);
+      return group('', [el('div', { class: 'empty', text: 'Pair a browser first (Devices). Then choose here what it may see and use on this computer.' })]);
     }
     const out = [levelGuide()];
     if (r.tampered) {
-      out.push(el('div', { class: 'notice alert' }, el('span', { text: 'The rules file was changed outside Lapwing, so every phone is locked out of all folders and apps. Choose the rules again below.' })));
+      out.push(el('div', { class: 'notice alert' }, el('span', { text: 'The rules file was changed outside Lapwing, so every device is locked out of all folders and apps. Choose the rules again below.' })));
     }
     for (const p of r.phones) out.push(...phoneRules(p, r));
     out.push(el('div', { class: 'group-foot', text: confirmHint(r) }));
@@ -346,7 +346,7 @@ const pages = {
       ], { cls: 'act' });
     }) : [el('div', { class: 'empty', text: 'Connect apps like your calendar, notes or GitHub, and their tools become the agent\'s tools.' })];
     return [
-      group('Connected apps (MCP servers)', rows, 'Read-only tools run freely. Anything else asks on your phone, once per task.'),
+      group('Connected apps (MCP servers)', rows, 'Read-only tools run freely. Anything else asks you in the chat, once per task.'),
       group('Add an app', [
         row('Name', name),
         row('Type', kind),
@@ -374,13 +374,13 @@ const pages = {
     return [
       group('Agent', [
         row('Steps per task', field('max_agent_steps', 'number'), { sub: 'How many steps one request may take before it pauses.' }),
-        row('Approval timeout', [field('approval_timeout_s', 'number'), 'seconds'], { sub: 'How long to wait for you to approve on your phone.' }),
+        row('Approval timeout', [field('approval_timeout_s', 'number'), 'seconds'], { sub: 'How long to wait for you to approve.' }),
         row('Memory before summarizing', [field('context_budget_chars', 'number'), 'characters'], { sub: 'Long tasks are summarized past this size.' }),
       ]),
       group('Live screen', [
         row('Frame rate', [field('stream_fps', 'number'), 'fps']),
         row('Width', [field('stream_max_width', 'number'), 'px'], { sub: 'Sharper uses more data.' }),
-        row('Allow take-over from your phone', field('remote_control', 'checkbox'), { sub: 'Tap and type on this computer from the live screen.' }),
+        row('Allow take-over', field('remote_control', 'checkbox'), { sub: 'Tap and type on this computer from the live screen.' }),
       ]),
       group('Privacy', [
         row('Private mode', field('private_mode', 'checkbox'), { sub: 'Use only local models (Ollama). Nothing leaves this computer.' }),
@@ -401,12 +401,12 @@ const LEVEL_NAMES = {
   folder: { none: 'Hidden', view: 'See names', read: 'Read', write: 'Change' },
   app: { none: 'Hidden', view: 'See only', read: 'Open and read', write: 'Use fully' },
 };
-// what each level lets the phone (and the agent working for it) do, in plain words
+// what each level lets the device (and the agent working for it) do, in plain words
 const LEVEL_HELP = {
   folder: {
-    none: 'Invisible to the phone: not listed, not searched, not opened.',
+    none: 'Invisible to it: not listed, not searched, not opened.',
     view: 'Sees the names, sizes and dates of files here, but can’t open them.',
-    read: 'Opens and reads files here, and can have them sent to the phone. Can’t change anything.',
+    read: 'Opens and reads files here, and can have them sent to that device. Can’t change anything.',
     write: 'Reads, creates, edits, renames and moves files here.',
   },
   app: {
@@ -419,17 +419,17 @@ const LEVEL_HELP = {
 const DELETE_HELP = 'Also allow deleting files here. Unticked, nothing here can be deleted.';
 const PRESETS = [['owner', 'Full access'], ['trusted', 'Trusted'], ['viewer', 'View only'], ['guest', 'Guest']];
 const PRESET_HELP = {
-  owner: 'Every folder and app, plus commands and scripts (those still ask on the phone before they run).',
+  owner: 'Every folder and app, plus commands and scripts (those still ask you before they run).',
   custom: 'Your own folder and app rules, below.',
   trusted: 'Change files in your home folder (no deleting) and use any app. No shell or scripts.',
   viewer: 'See file names and the screen; no clicking, typing or changing anything.',
-  guest: 'Only Downloads/Lapwing, for files sent from the phone. Apps can be seen, not used.',
+  guest: 'Only Downloads/Lapwing, for files sent from that browser. Apps can be seen, not used.',
 };
 
 function confirmHint(r) {
   const how = r.touch_id ? 'Touch ID' : window.lapwingPlatform === 'win32' ? 'Windows Hello' : 'your password';
-  return `Making rules stricter applies at once. Giving a phone more access asks for ${how}` +
-    (r.touch_id ? '.' : ', and only while no phone has the Lapwing app open (a connected phone could be controlling this screen).');
+  return `Making rules stricter applies at once. Giving a device more access asks for ${how}` +
+    (r.touch_id ? '.' : ', and only while no device has Lapwing open (a connected one could be controlling this screen).');
 }
 
 function levelSelect(kind, value, onchange) {
@@ -471,7 +471,7 @@ function levelGuide() {
       table('Apps', 'app'),
       el('div', { class: 'guide-note', text: 'A folder inside another follows its own rule, so you can open ~/Documents for reading and hide ~/Documents/Private. '
         + 'Folders and apps that aren’t listed are hidden. Commands, scripts and terminal tools work only with Full access, since they could get around every rule. '
-        + 'Whatever you choose, the agent checks it before every action and refuses what isn’t allowed; after 5 refusals in 10 minutes the phone is paused.' })));
+        + 'Whatever you choose, the agent checks it before every action and refuses what isn’t allowed; after 5 refusals in 10 minutes the device is paused.' })));
   try { d.open = localStorage.getItem('guideOpen') !== '0'; } catch { d.open = true; }
   d.addEventListener('toggle', () => { try { localStorage.setItem('guideOpen', d.open ? '1' : '0'); } catch { /* fine */ } });
   return d;
@@ -488,7 +488,7 @@ function phoneRules(p, r) {
     out.push(...group('', [row('Paused', btn('Resume…', async (ev) => {
       if (await confirmed(ev.target, () => api('policy_resume', { phone: p.id }), 'Confirm on this computer…')) toast(`${p.name} can use this computer again`);
       show('permissions', { quiet: true });
-    }, 'default'), { sub: p.paused_reason || 'Nothing reaches this computer from this phone until you resume it.' })]));
+    }, 'default'), { sub: p.paused_reason || 'Nothing reaches this computer from this device until you resume it.' })]));
   }
 
   const seg = el('div', { class: 'segmented' }, PRESETS.map(([k, label]) => el('button', {
@@ -501,7 +501,7 @@ function phoneRules(p, r) {
   })));
   out.push(...group('Access', [row(seg, null, { sub: PRESET_HELP[current] || PRESET_HELP.custom })]));
   if (p.full_access) {
-    out.push(el('div', { class: 'actions' }, btn('Pause this phone', async (ev) => {
+    out.push(el('div', { class: 'actions' }, btn('Pause this device', async (ev) => {
       if (await confirmed(ev.target, () => api('policy_pause', { phone: p.id }))) toast(`${p.name} is paused`);
       show('permissions', { quiet: true });
     })));
@@ -525,7 +525,7 @@ function phoneRules(p, r) {
       levelSelect('folder', rule.level, (v) => { rule.level = v; if (v !== 'write') rule.delete = false; dirty(); drawFolders(); }),
       el('button', { class: 'icon-btn', text: '✕', title: 'Remove this rule', onclick: () => { delete draft.folders[path]; dirty(); drawFolders(); } }),
     ].filter(Boolean), { sub: LEVEL_HELP.folder[rule.level] + (rule.level === 'write' ? rule.delete ? ' Can delete too.' : ' No deleting.' : '') });
-  }), ...(Object.keys(draft.folders).length ? [] : [el('div', { class: 'empty', text: 'No folders: the phone sees none.' })]));
+  }), ...(Object.keys(draft.folders).length ? [] : [el('div', { class: 'empty', text: 'No folders: it sees none.' })]));
   drawFolders();
 
   const appRows = el('div', { class: 'group' });
@@ -580,7 +580,7 @@ function phoneRules(p, r) {
     el('div', { class: 'group-title', text: 'Apps' }), appRows,
     el('div', { class: 'actions' }, appName, btn('Add', () => appName.value.trim() && addApp())), matches,
     el('div', { class: 'actions' },
-      btn('Pause this phone', async (ev) => {
+      btn('Pause this device', async (ev) => {
         if (await confirmed(ev.target, () => api('policy_pause', { phone: p.id }))) toast(`${p.name} is paused`);
         show('permissions', { quiet: true });
       }),
@@ -594,7 +594,7 @@ function policyRow(e) {
   const [kind, label] = kinds[e.policy] || ['warn', e.policy];
   const what = e.policy === 'denied'
     ? e.via === 'clipboard paste' ? `Paste into ${e.app}: copied, not pasted`
-      : e.via === 'clipboard' ? 'Clipboard held a password: not sent to the phone'
+      : e.via === 'clipboard' ? 'Clipboard held a password: not sent'
       : e.asked ? `Asked the agent: ${e.asked}`
       : `${e.need ? e.need + ' ' : ''}${e.path || e.app || e.tool || ''}${e.via ? ` (${e.via})` : ''}`
     : e.policy === 'changed' ? (e.loosened && e.loosened.length ? `More access: ${e.loosened.join(' · ')}` : `Stricter or same${e.preset ? ` · ${e.preset}` : ''}`)
@@ -668,12 +668,13 @@ function showInviteLink(r, appNames) {
       try { await navigator.clipboard.writeText(r.link); e.target.textContent = 'Copied'; } catch { link.select(); }
     }, 'default')));
 }
-let pairingKind = 'phone';
-
-// a browser on another computer: choose its access first (it's in force before the browser connects)
-function pairBrowser() {
+// a browser on your phone or another computer: choose its access first (it's in force before the browser connects)
+async function pairBrowser() {
   const sheet = $('#sheet');
-  let preset = 'guest';
+  // the first one is your own; later ones start with the least
+  const paired = await window.lapwing.call('phones').then((x) => x.result.phones, () => []);
+  const first = !paired.some((p) => p.kind !== 'guest');
+  let preset = first ? 'trusted' : 'guest';
   const help = el('p', { class: 'muted', text: PRESET_HELP[preset] });
   const seg = el('div', { class: 'segmented' }, PRESETS.map(([k, label]) => {
     const b = el('button', { class: k === preset ? 'on' : '', text: label, onclick: () => {
@@ -683,38 +684,44 @@ function pairBrowser() {
     return b;
   }));
   sheet.replaceChildren(el('h2', { text: 'Pair a browser' }),
-    el('p', { text: 'Reach this computer from a web browser on another computer, with nothing to install there. First choose what that browser may do:' }),
+    el('p', { text: 'Reach this computer from the browser on your phone, tablet or another computer. Nothing to install there. First choose what that browser may do:' }),
     seg, help,
     el('p', { class: 'muted', text: 'You can change it any time under Permissions; giving it more access later asks for confirmation here.' }),
     el('div', { class: 'actions' }, btn('Cancel', () => $('#modal').classList.add('hidden')),
-      btn('Continue', () => pairPhone({ kind: 'browser', preset }), 'default')));
+      btn('Continue', () => startPairing(preset, first), 'default')));
   $('#modal').classList.remove('hidden');
 }
 
-async function pairPhone(opts) {
-  const args = opts && opts.kind === 'browser' ? opts : { kind: 'phone' };
-  pairingKind = args.kind;
-  const what = args.kind === 'browser' ? 'browser' : 'phone';
+async function startPairing(preset, first) {
   const sheet = $('#sheet');
   const close = () => { window.lapwing.pairCancel(); $('#modal').classList.add('hidden'); };
-  sheet.replaceChildren(el('h2', { text: `Pair a ${what}` }), el('p', { text: 'Getting a pairing code…' }),
+  sheet.replaceChildren(el('h2', { text: 'Pair a browser' }), el('p', { text: 'Getting a pairing code…' }),
     el('div', { class: 'actions' }, btn('Cancel', close)));
   $('#modal').classList.remove('hidden');
-  const r = await window.lapwing.pairStart(args);
+  const r = await window.lapwing.pairStart({ kind: 'browser', preset });
   if ($('#modal').classList.contains('hidden')) return;
-  if (r && r.ok) {
-    sheet.replaceChildren(el('h2', { text: `${r.result.phone} is paired` }),
-      ...(pairingKind === 'browser'
-        // the running agent picks up a new browser by itself (SecureLink reloads unknown keys)
-        ? [el('p', { text: 'It can now reach this computer, end-to-end encrypted, with the access you chose. Open your computer in that browser.' }),
-          el('div', { class: 'actions' }, btn('Done', () => { close(); changed(KIND_NAMES.browser); show('phones'); }, 'default'))]
-        : [el('p', { text: 'It can now reach this computer, end-to-end encrypted. Restart the agent to start using it.' }),
-          el('div', { class: 'actions' }, btn('Later', () => { close(); changed(KIND_NAMES[pairingKind]); show('phones'); }),
-            btn('Restart agent', async (ev) => { await restart(ev.target); close(); }, 'default'))]));
-  } else {
+  if (!r || !r.ok) {
     sheet.replaceChildren(el('h2', { text: 'Pairing stopped' }), el('p', { text: (r && r.error) || 'Cancelled.' }),
       el('div', { class: 'actions' }, btn('Close', close)));
+    return;
   }
+  cache.clear();
+  const done = () => { close(); show('phones'); };
+  const paired = (text, button) => sheet.replaceChildren(el('h2', { text: `${r.result.phone} is paired` }), el('p', { text }),
+    el('div', { class: 'actions' }, button));
+  const ready = 'It can now reach this computer, end-to-end encrypted, with the access you chose. Open your computer in that browser.';
+  if (!first) return paired(ready, btn('Done', done, 'default')); // the running agent picks up a new browser by itself
+  // the first one puts this computer on your account: the agent stopped because it had none, so start it now
+  const wait = btn('Connecting…', () => {}, 'default');
+  wait.disabled = true;
+  paired('Connecting this computer to your account…', wait);
+  try {
+    await api('restart_agent');
+    paired(ready, btn('Done', done, 'default'));
+  } catch (e) {
+    paired(`This computer couldn't connect by itself (${e.message}). Quit Lapwing and open it again.`, btn('Done', done, 'default'));
+  }
+  refreshDot();
 }
 
 window.lapwing.onPair((ev) => {
@@ -723,23 +730,16 @@ window.lapwing.onPair((ev) => {
   qr.innerHTML = ev.svg; // SVG made by our own bridge (segno), not by the agent or a web page
   const mins = Math.max(1, Math.round((ev.expires_at * 1000 - Date.now()) / 60000));
   const cancel = btn('Cancel', () => { window.lapwing.pairCancel(); $('#modal').classList.add('hidden'); });
-  if (pairingKind === 'browser') {
-    const copy = btn('Copy link', async (e) => {
-      try { await navigator.clipboard.writeText(ev.url); e.target.textContent = 'Copied'; } catch { link.select(); }
-    }, 'default');
-    const link = el('input', { type: 'text', value: ev.url, readonly: true });
-    $('#sheet').replaceChildren(el('h2', { text: 'Pair a browser' }),
-      el('p', { text: 'On the other computer, open this link in Chrome, Edge, Firefox or Safari and sign in to your Lapwing account. Send it to yourself (AirDrop, Messages, email), or open the Lapwing web app there and scan this code with its camera.' }),
-      qr, link,
-      el('p', { class: 'muted', text: `Expires in about ${mins} min. Anyone with this link and your Lapwing sign-in could pair, so keep it to yourself.` }),
-      el('div', { class: 'actions' }, cancel, copy));
-    return;
-  }
-  $('#sheet').replaceChildren(el('h2', { text: 'Pair a phone' }),
-    el('p', { text: 'In the Lapwing app on your phone, choose Pair laptop, then scan this code.' }), qr,
-    el('p', { text: `Expires in about ${mins} min. No camera? Paste this link in the app:` }),
-    el('input', { type: 'text', value: ev.url, readonly: true }),
-    el('div', { class: 'actions' }, cancel));
+  const link = el('input', { type: 'text', value: ev.url, readonly: true });
+  const copy = btn('Copy link', async (e) => {
+    try { await navigator.clipboard.writeText(ev.url); e.target.textContent = 'Copied'; } catch { link.select(); }
+  }, 'default');
+  $('#sheet').replaceChildren(el('h2', { text: 'Pair a browser' }),
+    el('p', { text: 'On a phone or tablet: scan this code with the camera and sign in. If Lapwing is on your Home Screen, open it there and tap Pair a computer to scan.' }),
+    qr,
+    el('p', { text: 'On another computer: send yourself this link, open it in Chrome, Edge, Firefox or Safari, and sign in.' }), link,
+    el('p', { class: 'muted', text: `Works once, for about ${mins} min. Anyone with this link and your Lapwing sign-in could pair, so keep it to yourself.` }),
+    el('div', { class: 'actions' }, cancel, copy));
 });
 
 // ---------------- navigation ----------------
@@ -826,7 +826,13 @@ $('#restartBtn').addEventListener('click', (ev) => restart(ev.target));
 $('#bannerRestart').addEventListener('click', (ev) => restart(ev.target));
 // opened from the menu bar's Permissions… item: that page first
 const firstPage = new URLSearchParams(location.search).get('page');
-show(pages[firstPage] ? firstPage : 'overview').then(preload);
-window.lapwing.onShowPage((name) => { if (pages[name]) show(name); });
+// "pair" is the Devices page with the pairing sheet open (the menu bar and tray, and the first run)
+async function openPage(name) {
+  if (name !== 'pair') return show(pages[name] ? name : 'overview');
+  await show('phones');
+  if ($('#modal').classList.contains('hidden')) await pairBrowser();
+}
+openPage(firstPage).then(preload);
+window.lapwing.onShowPage(openPage);
 refreshDot();
 setInterval(refreshDot, 15000);

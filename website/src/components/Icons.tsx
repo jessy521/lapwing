@@ -13,21 +13,6 @@ export function LapwingMark({ className, stroke = 1.4 }: { className?: string; s
   );
 }
 
-export function AccountIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 23 23" fill="none" aria-hidden>
-      <rect x="0.5" y="0.5" width="22" height="22" rx="11" fill="none" stroke="currentColor" strokeWidth="1" />
-      <path
-        d="M11.5813 11.6395C13.1592 11.6395 14.4384 10.3434 14.4384 8.74473C14.4384 7.14602 13.1592 5.85 11.5813 5.85C10.0033 5.85 8.72411 7.14602 8.72411 8.74473C8.72411 10.3434 10.0033 11.6395 11.5813 11.6395ZM11.5813 11.6395C14.3427 11.6395 16.5813 13.9075 16.5813 16.7053V16.85M11.5813 11.6395C8.81987 11.6395 6.58125 13.9075 6.58125 16.7053V16.85"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        stroke="currentColor"
-      />
-    </svg>
-  );
-}
-
 export function PlusIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 23 23" fill="none" aria-hidden>

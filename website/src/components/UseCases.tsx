@@ -9,7 +9,7 @@ const CASES = [
     hint: 'Ask, and it’s done',
     scene: 'On the sofa',
     story:
-      'You remember the pitch slides are on your work laptop. Hold to talk: “Zip the slides in Documents and put them on my desktop.” Lapwing finds them, asks before it creates the file, and tells you when it’s done.',
+      'You remember the pitch slides are on your work laptop. Open Lapwing on your phone and say: “Zip the slides in Documents and put them on my desktop.” Lapwing finds them, asks before it creates the file, and tells you when it’s done.',
     uses: ['Voice', 'Files', 'Approvals'],
   },
   {

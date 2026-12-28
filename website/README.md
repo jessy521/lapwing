@@ -24,27 +24,28 @@ deploy it lets us tell Bing and other IndexNow search engines which pages change
 ## Design: paper and ink
 Warm paper (`--paper`), navy ink (`--ink`) and amber (`--amber`) from the app icon. Headlines in Instrument Serif
 with one italic amber word; everything else in Geist. The hero is an ink drawing made in code (no photos): a
-browser window showing your Home PC live, with the phone leaning on it, the two ways into your computers. The
-headline's last word cycles iPhone, Android, desktop. The page scrolls normally (nothing is pinned), and the nav
+browser window showing your Home PC live, with a phone leaning on it that has the same site open. The headline's
+last word cycles browser, phone, tablet, desktop. The page scrolls normally (nothing is pinned), and the nav
 takes its colours from the section under it (`data-nav="ink" | "paper"`).
 
 ## Page order
-1. Hero (`HeroCopy.tsx`, `Scene.tsx`): open your computer from any iPhone, Android or desktop.
-2. Live screen (`Ready.tsx`): watch with sound, or take over yourself, shown with two real iPhone screenshots
-   from `src/assets/` (private parts of the Mac's screen blurred).
-3. Or from any desktop (`BrowserView.tsx`): real screenshots of the browser client and its Permissions dialog.
-4. The assistant (`Agent.tsx`): say it or type it, and it does the whole job.
-5. Use cases (`UseCases.tsx`): four choices, each a short story built only from today's features.
-6. Access control (`Access.tsx`): per-device rules, and what happens when a device oversteps.
-7. From anywhere, privately (`Reach.tsx`): all your computers, any network, end-to-end encrypted.
-8. `Features.tsx`: everything else (a grid), and the comparison with remote desktop apps.
-9. What's new (`WhatsNew.tsx`): dated changes from the git history, newest first.
-10. Questions (`Faq.tsx`) and Get Lapwing (`Download.tsx`).
-11. The footer (`Footer.tsx`).
+Lapwing is used in the browser: there are no phone apps, and the site never sends people to a store.
+
+1. Hero (`HeroCopy.tsx`, `Scene.tsx`): access your laptop from any browser.
+2. Your computer in a tab (`BrowserView.tsx`): real screenshots of the browser client and its Permissions dialog.
+3. Three steps (`Steps.tsx`): install on the computer, open lapwing.club anywhere, pair once.
+4. On your phone (`Ready.tsx`): the browser client's phone layout with sample data, from `src/assets/`.
+5. The demo video (`Demo.tsx`).
+6. The assistant (`Agent.tsx`): say it or type it, and it does the whole job.
+7. Use cases (`UseCases.tsx`): four choices, each a short story built only from today's features.
+8. Access control (`Access.tsx`): per-device rules, and what happens when a device oversteps.
+9. From anywhere, privately (`Reach.tsx`): all your computers, any network, end-to-end encrypted.
+10. `Features.tsx`: everything else (a grid), and the comparison with remote desktop apps.
+11. What's new (`WhatsNew.tsx`): dated changes from the git history, newest first.
+12. Questions (`Faq.tsx`) and Set up Lapwing (`Download.tsx`).
+13. The footer (`Footer.tsx`).
 
 `Page.tsx` runs the intro and the nav. The nav highlights the item for the section under it (`data-nav-link`); keep
 each item's sections next to each other so the highlight doesn't flip back and forth. `Visuals.tsx` draws the small illustrations.
 
-Every outside link lives in `src/links.ts`. The browser client, privacy and account-deletion pages are live; the
-Mac and Windows downloads and the App Store and Play Store links are empty for now, and their buttons say
-"coming soon" until you fill them in.
+Every outside link lives in `src/links.ts`.

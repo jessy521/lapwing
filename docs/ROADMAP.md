@@ -47,6 +47,7 @@
   background notifications, installable app, voice, error/offline states (live 2026-12-07)
 - [x] iPhone in the browser instead of an App Store app: the phone app's layout, touch take-over (`touch.ts`, `TouchView.tsx`),
   on-screen keyboard, AI model picker; checked in the iOS Simulator's Safari with a simulated computer (2026-12-24)
+- [x] Browser first (2026-12-28): no phone apps; the site, first run, pairing and docs all lead to lapwing.club
 - [ ] Step 3: pair a browser by scanning it with the phone (capped at the phone's rules)
 - [ ] Step 4: invites for other people (Let in / Deny, watching bar, time limits)
 - [ ] Step 5: Windows prompts and bars, docs

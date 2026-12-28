@@ -108,7 +108,7 @@
   align-items: center;
   gap: calc(5 * var(--u));
   height: var(--pill-h);
-  padding: 0 calc(12 * var(--u)) 0 calc(8 * var(--u));
+  padding: 0 calc(14 * var(--u));
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--glass);

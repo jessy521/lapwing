@@ -3,15 +3,14 @@ import { Wordmark } from './Icons';
 import { LINKS } from '../links';
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: 'Product', links: [['Features', '#features'], ['Security', '#access'], ['FAQ', '#faq'], ['Download', '#download']] },
-  { title: 'Use it', links: [['Open in your browser', LINKS.webApp], ['Sign in', LINKS.webApp], ['Set up AI keys', LINKS.keysGuide]] },
+  { title: 'Product', links: [['Features', '#features'], ['Security', '#access'], ['FAQ', '#faq'], ['Set up a computer', '#download']] },
+  { title: 'Use it', links: [['Sign in', LINKS.webApp], ['Set up AI keys', LINKS.keysGuide], ['Use it on your phone', LINKS.iphoneGuide]] },
   {
     title: 'Guides',
     links: [
       ['Control a laptop from your phone', LINKS.laptopGuide],
       ['AI computer control', LINKS.aiGuide],
       ['Compare remote desktops', LINKS.compareGuide],
-      ['Lapwing on iPhone', LINKS.iphoneGuide],
     ],
   },
   { title: 'Legal', links: [['Privacy', LINKS.privacy], ['Delete account', LINKS.deleteAccount]] },
@@ -19,10 +18,10 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
 
 export function Footer() {
   return (
-    <footer className={styles.footer} data-nav="paper" data-nav-link="Download">
+    <footer className={styles.footer} data-nav="paper" data-nav-link="Set up">
       <div className={styles.top}>
         <p className={`${styles.tagline} trim`}>
-          Your computers, <em>a message away.</em>
+          Your computers, <em>a browser tab away.</em>
         </p>
         <div className={styles.columns}>
           {COLUMNS.map((c) => (

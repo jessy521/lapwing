@@ -170,3 +170,24 @@ async def test_the_runtime_answers_only_the_phone_that_asked(world, monkeypatch)
             break
         await asyncio.sleep(0.01)
     assert sent[0][0] == "browser.refused" and "isn't valid" in sent[0][1]["error"]
+
+
+def test_the_first_browser_is_trusted_and_later_ones_start_as_guests(world):
+    assert pair.first_preset() == "guest"  # a phone is paired already
+    world["phones"].clear()
+    assert pair.first_preset() == "trusted"
+    world["phones"]["g1"] = e2ee.Phone(id="g1", name="Ankit", pub="", key=e2ee.b64e(bytes(32)), added=0, kind="guest")
+    assert pair.first_preset() == "trusted"  # an invited guest isn't one of your own
+
+
+@pytest.mark.parametrize(("kind", "preset"), [("browser", "guest"), ("phone", None)])
+def test_the_command_line_pairs_a_browser_unless_asked_for_the_phone_app(world, monkeypatch, kind, preset):
+    seen = {}
+
+    async def fake_pair(settings, show, *, kind, rules):
+        seen.update(kind=kind, preset=rules.preset if rules else None)
+        return e2ee.Phone(id="x", name="Safari on iPhone", pub="", key="", added=0, kind=kind)
+
+    monkeypatch.setattr(pair, "pair", fake_pair)
+    pair.run_cli(world["settings"], as_json=True, kind=kind)
+    assert seen == {"kind": kind, "preset": preset}

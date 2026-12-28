@@ -33,15 +33,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let guestItem = NSMenuItem(title: "", action: #selector(stopGuests), keyEquivalent: "")
     private var shownPairingOnce = false
     private var shownModelsOnce = false  // a new Mac with no AI key: open the panel's models page once per launch
-    private var pairing: PairWindow?
 
     private let stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let streamItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let phoneItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    // "Pair a phone…" when none is paired, "Disconnect <phone>…" when one is (one phone per Mac)
-    private let pairItem = NSMenuItem(title: "Pair a phone…", action: #selector(pairOrDisconnect), keyEquivalent: "")
-    private var pairedPhone: String? { didSet { refresh() } }  // the phone paired with this Mac
-    private var phoneOpen = false { didSet { refresh() } }  // its Lapwing app is open right now
+    // "Pair a browser…" when nothing is paired, "Devices…" after that
+    private let pairItem = NSMenuItem(title: "Pair a browser…", action: #selector(pairOrDevices), keyEquivalent: "")
+    private var pairedDevices: String? { didSet { refresh() } }  // the browsers (and phones) paired with this Mac
+    private var phoneOpen = false { didSet { refresh() } }  // one of them has this Mac open right now
     private let pauseItem = NSMenuItem(title: "Pause agent", action: #selector(togglePause), keyEquivalent: "")
     private let loginItem = NSMenuItem(title: "Start at login", action: #selector(toggleLogin), keyEquivalent: "")
     private let awakeItem = NSMenuItem(title: "Keep Mac awake", action: #selector(toggleAwake), keyEquivalent: "")
@@ -86,11 +85,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loginItem.target = self
         menu.addItem(loginItem)
         awakeItem.target = self
-        awakeItem.toolTip = "Stops the Mac sleeping while Lapwing runs, so your phone can always reach it. "
+        awakeItem.toolTip = "Stops the Mac sleeping while Lapwing runs, so you can always reach it. "
             + "The display can still turn off. Closing the lid on battery still sleeps."
         menu.addItem(awakeItem)
         chargingItem.target = self
-        chargingItem.toolTip = "On the charger, the Mac stays awake even with the lid closed, so your phone can "
+        chargingItem.toolTip = "On the charger, the Mac stays awake even with the lid closed, so you can "
             + "always reach it. On battery it sleeps as usual. Asks for your admin password to turn on or off."
         menu.addItem(chargingItem)
         menu.addItem(.separator())
@@ -299,9 +298,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             agentHandlesSleep = true
         } else if let r = line.range(of: "paired phones: ") {
             let name = String(line[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-            pairedPhone = name == "none yet" ? nil : name
+            pairedDevices = name == "none yet" ? nil : name
         } else if line.contains("phone connected: ") {
-            phoneOpen = true  // only logged for the paired phone (see runtime.py _presence)
+            phoneOpen = true  // only logged when something is paired (see runtime.py _presence)
         } else if line.contains("phone disconnected: ") {
             phoneOpen = false
         } else if let r = line.range(of: "guest watching: ") {
@@ -331,11 +330,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             phoneOpen = false
             state = "Reconnecting…"
         } else if line.contains("Not paired") {
-            state = "Not paired — choose Pair a phone"
-            pairedPhone = nil
+            state = "Not paired — choose Pair a browser"
+            pairedDevices = nil
             phoneOpen = false
             if line.contains("removed from your account") {
-                state = "Removed on your phone — choose Pair a phone"
+                state = "Removed from your account — choose Pair a browser"
                 shownPairingOnce = true  // the user removed it on purpose: don't pop the pairing window
             }
             if !shownPairingOnce {  // first run: walk the user straight into pairing
@@ -396,13 +395,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         button.appearsDisabled = !connected
         button.toolTip = "Lapwing: \(state)"
         stateItem.title = "Lapwing: \(state)"
-        streamItem.title = controlled ? "● Your Mac is being controlled from your phone" : "● Your screen is being viewed"
+        streamItem.title = controlled ? "● Your Mac is being controlled remotely" : "● Your screen is being viewed"
         streamItem.isHidden = !streaming
-        if let name = pairedPhone {
-            phoneItem.title = phoneOpen && connected ? "📱 \(name) · connected now" : "📱 \(name) · paired (app not open)"
+        if let names = pairedDevices {
+            phoneItem.title = "Paired: \(names)" + (phoneOpen && connected ? " · in use now" : "")
         }
-        phoneItem.isHidden = pairedPhone == nil
-        pairItem.title = pairedPhone.map { "Disconnect \($0)…" } ?? "Pair a phone…"
+        phoneItem.isHidden = pairedDevices == nil
+        pairItem.title = pairedDevices == nil ? "Pair a browser…" : "Devices…"
         pauseItem.title = paused ? "Resume agent" : "Pause agent"
         chargingItem.state = charging.enabled ? .on : .off
         chargingItem.title = charging.holding ? "Stay reachable while charging (awake now)"
@@ -459,58 +458,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refresh()
     }
 
-    @objc private func pairOrDisconnect() {
-        if let name = pairedPhone { disconnectPhone(name) } else { showPairing() }
-    }
-
-    /// Forgets the phone's key on this Mac: it can't reach the Mac any more until it's paired again.
-    private func disconnectPhone(_ name: String) {
-        guard let path = agentPath() else { return }
-        NSApp.activate(ignoringOtherApps: true)
-        let alert = NSAlert()
-        alert.messageText = "Disconnect \(name)?"
-        alert.informativeText = "\(name) will no longer be able to chat with or see this Mac. "
-            + "To use it again, choose Pair a phone and scan the new code."
-        alert.addButton(withTitle: "Disconnect")
-        alert.addButton(withTitle: "Cancel")
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: path)
-        p.arguments = ["phones", "--remove", name]
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        do { try p.run(); p.waitUntilExit() } catch { return }
-        guard p.terminationStatus == 0 else {
-            let err = NSAlert()
-            err.messageText = "Couldn't disconnect \(name)"
-            err.informativeText = "Open the log for details."
-            err.runModal()
-            return
-        }
-        pairedPhone = nil
-        phoneOpen = false
-        // restart so the running agent drops the phone's key right away
-        restartDelay = 2
-        if let p = process, p.isRunning { p.terminate() } else if !paused { startAgent() }
-    }
+    /// None paired: straight to pairing a browser. Otherwise the panel's Devices page (pair another, or remove one).
+    @objc private func pairOrDevices() { launchPanel(page: pairedDevices == nil ? "pair" : "phones") }
 
     /// The Stop in the menu or on the bar: the agent ends every invite's session (it checks this file).
     @objc func stopGuests() {
         FileManager.default.createFile(atPath: deskpilotDir.appendingPathComponent("guests.stop").path, contents: Data())
     }
 
-    @objc private func showPairing() {
-        guard let path = agentPath() else { return }
-        if pairing == nil {
-            pairing = PairWindow(agentPath: path) { [weak self] in
-                // a newly paired laptop: (re)start the agent so it connects with the new device token
-                guard let self else { return }
-                self.restartDelay = 2
-                if let p = self.process, p.isRunning { p.terminate() } else { self.startAgent() }
-            }
-        }
-        pairing?.show()
-    }
+    /// The panel does the pairing: it asks what the browser may do, shows the link and its code, and restarts the
+    /// agent after the first one.
+    @objc private func showPairing() { launchPanel(page: "pair") }
 
     @objc private func openLog() { NSWorkspace.shared.open(logURL) }
 
@@ -592,9 +550,6 @@ app.setActivationPolicy(.accessory)  // menu bar only, no Dock icon
 app.run()
 
 
-/// "Pair a phone" window: runs `lapwing pair --json`, draws the QR code it returns, and reports success.
-/// The QR carries a one-time secret and this Mac's public key, so the phone that scans it is end-to-end
-/// encrypted with this Mac from its first message.
 /// "<name> is watching your screen · Stop": always on top, on every Space, top centre of the main display, while a
 /// guest (an invite) is in. Stop writes ~/.deskpilot/guests.stop, which the agent acts on within 2 seconds.
 final class GuestBar: NSObject {
@@ -651,133 +606,8 @@ final class GuestBar: NSObject {
     }
 }
 
-final class PairWindow: NSObject, NSWindowDelegate {
-    private let agentPath: String
-    private let onPaired: () -> Void
-    private var window: NSWindow!
-    private let image = NSImageView()
-    private let title = NSTextField(labelWithString: "Pair a phone")
-    private let status = NSTextField(wrappingLabelWithString: "")
-    private let copyButton = NSButton(title: "Copy link", target: nil, action: nil)
-    private var process: Process?
-    private var link = ""
-    private var buffer = ""
-
-    init(agentPath: String, onPaired: @escaping () -> Void) {
-        self.agentPath = agentPath
-        self.onPaired = onPaired
-        super.init()
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 520),
-                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Lapwing"
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        title.font = .boldSystemFont(ofSize: 18)
-        status.alignment = .center
-        status.preferredMaxLayoutWidth = 320
-        image.imageScaling = .scaleProportionallyUpOrDown
-        copyButton.target = self
-        copyButton.action = #selector(copyLink)
-        copyButton.isHidden = true
-        let stack = NSStackView(views: [title, image, status, copyButton])
-        stack.orientation = .vertical
-        stack.spacing = 14
-        stack.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
-        image.widthAnchor.constraint(equalToConstant: 280).isActive = true
-        image.heightAnchor.constraint(equalToConstant: 280).isActive = true
-        window.contentView = stack
-    }
-
-    func show() {
-        NSApp.activate(ignoringOtherApps: true)
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        if process == nil { start() }
-    }
-
-    private func start() {
-        image.image = nil
-        copyButton.isHidden = true
-        status.stringValue = "Preparing a secure pairing code…"
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: agentPath)
-        p.arguments = ["pair", "--json"]
-        var env = ProcessInfo.processInfo.environment
-        env["PYTHONUNBUFFERED"] = "1"
-        p.environment = env
-        let pipe = Pipe()
-        p.standardOutput = pipe
-        p.standardError = FileHandle.nullDevice
-        pipe.fileHandleForReading.readabilityHandler = { [weak self] h in
-            let data = h.availableData
-            guard !data.isEmpty else { return }
-            DispatchQueue.main.async { self?.consume(data) }
-        }
-        p.terminationHandler = { [weak self] _ in DispatchQueue.main.async { self?.process = nil } }
-        do {
-            try p.run()
-            process = p
-        } catch {
-            status.stringValue = "Couldn't start pairing: \(error.localizedDescription)"
-        }
-    }
-
-    private func consume(_ data: Data) {
-        buffer += String(decoding: data, as: UTF8.self)
-        while let nl = buffer.firstIndex(of: "\n") {
-            let line = String(buffer[..<nl])
-            buffer.removeSubrange(...nl)
-            guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
-                  let event = obj["event"] as? String else { continue }
-            switch event {
-            case "qr":
-                link = obj["url"] as? String ?? ""
-                image.image = qrImage(link)
-                copyButton.isHidden = false
-                status.stringValue = "In the Lapwing app on your phone, tap Pair laptop and scan this code.\n" +
-                    "It works once and expires in 10 minutes.\n" +
-                    "This Mac works with one phone: a new phone replaces the one paired now."
-            case "paired":
-                image.image = NSImage(systemSymbolName: "checkmark.seal.fill", accessibilityDescription: "Paired")
-                copyButton.isHidden = true
-                status.stringValue = "Paired with \(obj["phone"] as? String ?? "your phone") 🔒\nEnd-to-end encrypted."
-                onPaired()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.window.close() }
-            case "error":
-                image.image = nil
-                copyButton.isHidden = true
-                status.stringValue = "\(obj["message"] as? String ?? "Pairing failed.")\nClose and choose Pair a phone again."
-            default:
-                break
-            }
-        }
-    }
-
-    private func qrImage(_ text: String) -> NSImage? {
-        guard let f = CIFilter(name: "CIQRCodeGenerator") else { return nil }
-        f.setValue(Data(text.utf8), forKey: "inputMessage")
-        f.setValue("M", forKey: "inputCorrectionLevel")
-        guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)) else { return nil }
-        let rep = NSCIImageRep(ciImage: out)
-        let img = NSImage(size: rep.size)
-        img.addRepresentation(rep)
-        return img
-    }
-
-    @objc private func copyLink() {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(link, forType: .string)
-        status.stringValue = "Link copied. Paste it in the app (Pair laptop → No camera? Paste the link)."
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        if let p = process, p.isRunning { p.terminate() }  // the offer simply expires unused
-        process = nil
-    }
-}
-
-/// "Stay reachable while charging": on the charger the Mac never sleeps, not even with the lid closed, so the
-/// phone can always reach it; on battery it sleeps as usual, because a closed Mac in a bag must not stay awake.
+/// "Stay reachable while charging": on the charger the Mac never sleeps, not even with the lid closed, so you
+/// can always reach it; on battery it sleeps as usual, because a closed Mac in a bag must not stay awake.
 /// `pmset -a disablesleep` needs root, so turning the option on installs a sudoers rule (admin password once)
 /// allowing exactly `pmset -a disablesleep 0` and `pmset -a disablesleep 1`; turning it off removes the rule.
 final class ChargingAwake {

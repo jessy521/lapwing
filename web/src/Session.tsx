@@ -750,12 +750,12 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
   }
   const curtainUsable = snap.policy.fullAccess && !snap.policy.paused && (snap.curtain.available || snap.curtain.on)
   const toggleCurtain = () => void socket.current?.send('curtain.set', { on: !snap.curtain.on })
-  const lockedHint = 'This PC is locked. Unlock it at the PC, or with the Lapwing app on an Android phone (⋯ → Unlock from phone).'
+  const lockedHint = 'This PC is locked. Unlock it at the PC to control it from here.'
   const statusLine =
     phase === 'offline'
       ? waking ? 'Waking…' : sleep.asleep ? 'Asleep' : 'Computer offline'
       : phase === 'unpaired'
-        ? 'Not paired with this phone'
+        ? 'Not paired with this browser'
         : phase === 'waiting' || phase === 'ended' || phase === 'error'
           ? ''
           : phase !== 'live'
@@ -951,7 +951,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
             </div>
           )}
           {phase === 'live' && control.locked && !touchView && (
-            <div className="banner">{touch ? lockedHint : 'This PC is locked. Unlock it from your phone (Lapwing app → ⋯ → Unlock), or at the PC.'}</div>
+            <div className="banner">{lockedHint}</div>
           )}
           {reconnecting && <div className="overlay small">Reconnecting…</div>}
           {phase === 'live' && soundBlocked && sound && (
@@ -1022,7 +1022,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
                 : control.on && !control.trusted
                   ? 'Clicks and typing are blocked until you allow Lapwing on the Mac: System Settings → Privacy & Security → Accessibility.'
                   : !watchOnly && !canControl
-                    ? 'This phone can’t control this computer (its permission rules).'
+                    ? 'This browser can’t control this computer (its permission rules).'
                     : ''
           }
           stats={sample ? describeQuality(sample) : ''}
@@ -1039,7 +1039,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
           body={
             targetIsMac
               ? 'To unlock it from here you’ll type its password yourself in Take control. Lapwing never stores it.'
-              : 'A locked PC can’t be unlocked from this phone’s browser: you’ll need to be at the PC, or use the Android app.'
+              : 'A locked PC can’t be unlocked from a browser: you’ll need to be at the PC. Until then you can’t control it from here.'
           }
           action="Lock"
           onConfirm={() => void socket.current?.send('system.lock', {})}

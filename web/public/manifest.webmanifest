@@ -1,7 +1,7 @@
 {
   "name": "Lapwing",
   "short_name": "Lapwing",
-  "description": "Your computers, from this browser: screen, control and the agent, end-to-end encrypted.",
+  "description": "Remote desktop in your browser: see and control your own computers from anywhere, end-to-end encrypted.",
   "id": "/app/",
   "start_url": "/app/",
   "scope": "/app/",

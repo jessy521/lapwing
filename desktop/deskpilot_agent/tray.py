@@ -1,7 +1,7 @@
 """Windows tray app: the icon by the clock, like the Mac menu bar app (macos/main.swift).
 
 It runs the agent (`lapwing-cli run`) as a hidden child process, saves its output to ~/.deskpilot/agent.log,
-and reads its status from the agent's own log lines. The menu offers: pair or disconnect the phone, set up
+and reads its status from the agent's own log lines. The menu offers: pair a browser or open the devices, set up
 AI keys, pause, open the log or settings folder, start at login, and quit. The agent is restarted if it
 stops, with a growing delay.
 
@@ -60,7 +60,7 @@ class Status:
     def __init__(self) -> None:
         self.state = "Starting…"
         self.connected = False
-        self.phone: str | None = None  # the paired phone's name
+        self.phone: str | None = None  # the names of the paired browsers (and phones)
         self.phone_open = False
         self.streaming = False
         self.controlled = False
@@ -103,7 +103,7 @@ class Status:
         elif "Not paired" in line:
             self.phone, self.phone_open, self.needs_pairing = None, False, True
             self.removed = "removed from your account" in line
-            self.state = "Removed on your phone: pair again" if self.removed else "Not paired: pair a phone"
+            self.state = "Removed from your account: pair again" if self.removed else "Not paired: pair a browser"
         elif "No usable LLM provider" in line or "no AI model is set up" in line:
             self.needs_keys = True
             self.keys_fatal = "No usable LLM provider" in line  # the agent stopped (vs runs, chat just can't work)
@@ -349,9 +349,8 @@ class TrayApp:
 
         s = self.status
         item, sep = pystray.MenuItem, pystray.Menu.SEPARATOR
-        phone = (f"Phone: {s.phone} · connected now" if s.phone_open and s.connected
-                 else f"Phone: {s.phone} · paired (app not open)")
-        live = "Your phone is controlling this PC" if s.controlled else "Your phone is watching the screen"
+        phone = f"Paired: {s.phone}" + (" · in use now" if s.phone_open and s.connected else "")
+        live = "This PC is being controlled remotely" if s.controlled else "The screen is being viewed"
         return pystray.Menu(
             item(lambda _i: s.state, None, enabled=False),
             item(lambda _i: phone, None, enabled=False, visible=lambda _i: bool(s.phone)),
@@ -359,13 +358,13 @@ class TrayApp:
             item(lambda _i: f"Stop {', '.join(s.guests)} watching", lambda: stop_guests(),
                  visible=lambda _i: bool(s.guests)),
             sep,
-            item(lambda _i: f"Disconnect {s.phone}…" if s.phone else "Pair a phone…",
-                 lambda: self.later(self.pair_or_disconnect)),
+            item(lambda _i: "Devices…" if s.phone else "Pair a browser…",
+                 lambda: self.later(self.pair_or_devices)),
             item("Open Lapwing panel", lambda: self.later(self.open_panel), default=True,
                  visible=lambda _i: panel_exe() is not None),
             item("Set up AI keys…", lambda: self.later(self.setup_keys)),
             item("Allow unlocking from my phone…", lambda: self.later(self.toggle_unlock),
-                 checked=lambda _i: self._unlock_on()),
+                 checked=lambda _i: self._unlock_on(), visible=lambda _i: self._unlock_on()),  # needs the phone app
             sep,
             item(lambda _i: "Resume agent" if self.agent.paused else "Pause agent", self.toggle_pause),
             item("Open log", lambda: os.startfile(LOG) if LOG.exists() else None),  # type: ignore[attr-defined]
@@ -389,40 +388,29 @@ class TrayApp:
         set_login(not login_enabled())
         self._changed()
 
-    def pair_or_disconnect(self) -> None:
-        if self.status.phone:
-            self.disconnect(self.status.phone)
-        else:
-            self.show_pairing()
-
-    def disconnect(self, name: str) -> None:
-        from tkinter import messagebox
-
-        if not messagebox.askyesno("Lapwing", f"Disconnect {name}?\n\nIt won't be able to reach this PC until you "
-                                   "pair it again.", parent=self.root):
+    def pair_or_devices(self) -> None:
+        """Nothing paired: pair a browser. Otherwise the panel's Devices page (pair another, or remove one)."""
+        if self.status.phone and self.open_panel("phones"):
             return
-        r = subprocess.run([*cli_command(), "phones", "--remove", name], capture_output=True, text=True,
-                           creationflags=CREATE_NO_WINDOW)
-        if r.returncode != 0:
-            messagebox.showerror("Lapwing", (r.stderr or r.stdout or "Couldn't disconnect.").strip(), parent=self.root)
-            return
-        self.status.phone, self.status.phone_open = None, False
-        threading.Thread(target=self.agent.restart, daemon=True).start()
+        self.show_pairing()
 
     def show_pairing(self) -> None:
+        """The panel does the pairing (it also asks what the browser may do); without it, our own window."""
+        if self.open_panel("pair"):
+            return
         if self.pairing is None or not self.pairing.alive:
             self.pairing = PairWindow(self, on_paired=lambda: threading.Thread(target=self.agent.restart,
                                                                                daemon=True).start())
         self.pairing.show()
 
-    def open_panel(self) -> bool:
-        """The desktop panel: models and keys, phones, activity, settings. It asks us to restart the agent through
+    def open_panel(self, page: str = "") -> bool:
+        """The desktop panel: models and keys, devices, activity, settings. It asks us to restart the agent through
         a request file (see _drain). False if it isn't installed or won't start."""
         exe = panel_exe()
         if exe is None:
             return False
         try:
-            subprocess.Popen([str(exe)], cwd=str(exe.parent))
+            subprocess.Popen([str(exe), *([f"--page={page}"] if page else [])], cwd=str(exe.parent))
         except OSError as e:
             log.warning("tray: couldn't open the panel: %s", e)
             return False
@@ -547,11 +535,11 @@ class PairWindow:
 
         self.app, self.on_paired = app, on_paired
         self.win = tk.Toplevel(app.root)
-        self.win.title("Lapwing: pair a phone")
+        self.win.title("Lapwing: pair a browser")
         self.win.resizable(False, False)
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.alive = True
-        tk.Label(self.win, text="Pair a phone", font=("Segoe UI", 16, "bold")).pack(padx=24, pady=(20, 8))
+        tk.Label(self.win, text="Pair a browser", font=("Segoe UI", 16, "bold")).pack(padx=24, pady=(20, 8))
         self.qr = tk.Label(self.win, width=300, height=300)
         self.qr.pack(padx=24)
         self.text = tk.Label(self.win, wraplength=320, justify="center", font=("Segoe UI", 10),
@@ -604,24 +592,23 @@ class PairWindow:
             self.photo = tk.PhotoImage(data=base64.b64decode(png.split(",", 1)[1]))
             self.qr.config(image=self.photo, width=self.photo.width(), height=self.photo.height())
             self.copy.pack(pady=(0, 18))
-            self.text.config(text="In the Lapwing app on your phone, tap Pair laptop and scan this code.\n"
-                                  "It works once and expires in 10 minutes.\n"
-                                  "This PC works with one phone: a new phone replaces the one paired now.")
+            self.text.config(text="Scan this code with your phone's camera, or copy the link and open it in the "
+                                  "browser you want to use.\nIt works once and expires in 10 minutes.")
         elif kind == "paired":
             self.qr.config(image="", text="✓", font=("Segoe UI", 64), fg="#16a34a")
             self.copy.pack_forget()
-            self.text.config(text=f"Paired with {ev.get('phone') or 'your phone'}.\nEnd-to-end encrypted.")
+            self.text.config(text=f"Paired with {ev.get('phone') or 'your browser'}.\nEnd-to-end encrypted.")
             self.on_paired()
             self.win.after(3000, self.close)
         elif kind == "error":
             self.copy.pack_forget()
-            self.text.config(text=f"{ev.get('message') or 'Pairing failed.'}\nClose this and choose Pair a phone "
+            self.text.config(text=f"{ev.get('message') or 'Pairing failed.'}\nClose this and choose Pair a browser "
                                   "again.")
 
     def copy_link(self) -> None:
         self.win.clipboard_clear()
         self.win.clipboard_append(self.link)
-        self.text.config(text="Link copied. In the app: Pair laptop → No camera? Paste the link.")
+        self.text.config(text="Link copied. Open it in the browser you want to use, and sign in.")
 
     def close(self) -> None:
         self.alive = False

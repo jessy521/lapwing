@@ -1,6 +1,5 @@
 """Builds the profile banners and the YouTube thumbnail (macOS, needs Google Chrome and Pillow):
 
-    cd mobile && flutter test --no-pub --update-goldens tool/store_screens_test.dart
     python3 design/social/build.py
 
 linkedin.png 4200 x 700, x.png 1500 x 500, youtube.png 2560 x 1440, youtube-thumbnail.png 1280 x 720
@@ -13,14 +12,14 @@ spec = importlib.util.spec_from_file_location("video", HERE.parent / "video/buil
 video = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(video)
 
-LINE = "Control your computer <em>from your phone.</em>"
+LINE = "Your computer, <em>from any browser.</em>"
 FACTS = "Free for Mac and Windows · lapwing.club"
 
 
 def devices(left, top, zoom):
     """The laptop with the phone in front, 1000 x 660 before zoom."""
     return (f'<div style="position:absolute;left:{left}px;top:{top}px"><div style="position:relative;zoom:{zoom}">'
-            + video.laptop(800, False, "left:70px;top:60px") + video.live_phone(300, "left:720px;top:0") + '</div></div>')
+            + video.laptop(800, False, "left:70px;top:60px") + video.store.browser_phone("proof-chat.webp", 300, "left:720px;top:0") + '</div></div>')
 
 
 def words(left, top, width, size, small):
@@ -42,7 +41,7 @@ JOBS = [
      f'<img src="{(video.store.WEB / "demo-poster.webp").as_uri()}" style="position:absolute;left:170px;top:0;width:1280px">'
      '<div style="position:absolute;inset:0;background:linear-gradient(90deg,#1e2230 26%,rgba(30,34,48,.82) 40%,transparent 62%)"></div>'
      '<h1 style="position:absolute;left:56px;top:150px;width:640px;color:#f5f1e8;font-size:138px;line-height:.98">Your laptop,<br>'
-     '<em style="color:#f2b544">from your<br>phone.</em></h1>'),
+     '<em style="color:#f2b544">from any<br>browser.</em></h1>'),
 ]
 
 if __name__ == "__main__":

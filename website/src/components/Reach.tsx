@@ -6,7 +6,7 @@ import { AnywhereVisual, ComputersVisual, PrivateVisual } from './Visuals';
 const CARDS = [
   {
     title: 'All your computers',
-    text: 'One phone or one browser reaches every Mac and PC you pair. Switch between them in a tap, and wake a sleeping Mac.',
+    text: 'One sign-in lists every Mac and PC you’ve paired. Switch between them in a click, and wake a sleeping Mac.',
     visual: <ComputersVisual />,
   },
   {
@@ -16,7 +16,7 @@ const CARDS = [
   },
   {
     title: 'End-to-end encrypted',
-    text: 'Pair with a QR code and check the safety code on your computer. Our server only passes along data it can’t read.',
+    text: 'Each browser is paired once, at the computer, with a code or link. Our server only passes along data it can’t read.',
     visual: <PrivateVisual />,
   },
 ];
@@ -34,7 +34,7 @@ export function Reach() {
           </span>
         </h2>
         <p className={`${styles.lead} trim`} data-reveal>
-          Every Mac and PC you own, from the phone in your pocket or a browser on someone else’s desk, over any
+          Every Mac and PC you own, from the browser in your pocket or the one on your desk at work, over any
           network, and only ever readable by you.
         </p>
       </header>

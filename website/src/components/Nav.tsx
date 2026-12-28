@@ -1,5 +1,5 @@
 import styles from './Nav.module.css';
-import { AccountIcon, LapwingMark } from './Icons';
+import { LapwingMark } from './Icons';
 import { LINKS as OUT } from '../links';
 
 /** 'ink': dark type for paper backgrounds. 'paper': light type for ink backgrounds. */
@@ -11,7 +11,7 @@ const LINKS: [string, string][] = [
   ['Features', '#features'],
   ['Security', '#access'],
   ['FAQ', '#faq'],
-  ['Download', '#download'],
+  ['Set up', '#download'],
 ];
 
 export function Nav({ theme, active }: { theme: NavTheme; active: string }) {
@@ -29,12 +29,11 @@ export function Nav({ theme, active }: { theme: NavTheme; active: string }) {
         ))}
       </nav>
       <div className={styles.right}>
-        <a href={OUT.webApp} className={styles.account}>
-          <AccountIcon className={styles.icon} />
-          <span className="trim">Sign in</span>
+        <a href="#download" className={styles.account}>
+          <span className="trim">Get started</span>
         </a>
-        <a href="#download" className={styles.cta}>
-          <span className="trim">Download</span>
+        <a href={OUT.webApp} className={styles.cta}>
+          <span className="trim">Sign in</span>
         </a>
       </div>
     </header>

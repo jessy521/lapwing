@@ -136,7 +136,7 @@ ipcMain.handle('call', (_e, cmd, args) => {
 });
 ipcMain.handle('pair-start', (_e, args) => {
   const a = args || {};
-  const clean = { kind: a.kind === 'browser' ? 'browser' : 'phone', preset: typeof a.preset === 'string' ? a.preset : undefined };
+  const clean = { kind: 'browser', preset: typeof a.preset === 'string' ? a.preset : undefined };
   return pairOnce(clean, (ev) => win && win.webContents.send('pair-event', ev)).finally(() => { pairing = null; });
 });
 ipcMain.handle('pair-cancel', () => { if (pairing) pairing.kill(); return true; });
@@ -170,7 +170,7 @@ ipcMain.handle('pick-folder', async () => {
 });
 ipcMain.handle('open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
-// which page to open: `--page=permissions` (the menu bar's Permissions… item)
+// which page to open: `--page=permissions` (the menu bar's Permissions… item), `--page=pair` (Pair a browser…)
 function startPage(argv) {
   const a = (argv || []).find((x) => /^--page=[a-z]+$/.test(x));
   return a ? a.slice(7) : '';

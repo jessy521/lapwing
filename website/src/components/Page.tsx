@@ -16,6 +16,7 @@ import { UseCases } from './UseCases';
 import { BrowserView } from './BrowserView';
 import { WhatsNew } from './WhatsNew';
 import { Download } from './Download';
+import { Steps } from './Steps';
 import { Footer } from './Footer';
 import { BLOCK_FROM, BLOCK_TO, REVEAL_START, WORDS_FROM, WORDS_TO, blurIn } from '../lib/reveal';
 
@@ -226,12 +227,13 @@ export function Page() {
           </div>
           <HeroCopy />
         </section>
-        {/* Each nav item covers one unbroken stretch: Product (hero, live screen, demo video, browser, assistant, use cases),
+        {/* Each nav item covers one unbroken stretch: Product (hero, browser, three steps, on a phone, demo video, assistant, use cases),
             Security (access control, from anywhere privately), Features (everything else, comparison,
-            what's new), then FAQ and Download. */}
+            what's new), then FAQ and Set up. */}
+        <BrowserView reduced={reduced} />
+        <Steps />
         <Ready ref={ready} />
         <Demo />
-        <BrowserView reduced={reduced} />
         <Agent ready={scrollReady} reduced={reduced} />
         <UseCases />
         <Access ready={scrollReady} reduced={reduced} />

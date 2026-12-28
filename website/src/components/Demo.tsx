@@ -61,7 +61,7 @@ export function Demo() {
         )}
       </div>
       <p className={styles.note} data-reveal>
-        The café scene and the voice were made with AI. The app’s screens show sample data, and waiting time is left out.
+        The café scene and the voice were made with AI. The screens show sample data, and waiting time is left out.
       </p>
     </section>
   );

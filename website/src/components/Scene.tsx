@@ -5,7 +5,7 @@ import { LapwingMark } from './Icons';
 /**
  * The hero's ink drawing, in a 4096 × 2640 box: a low sun, hills, a few lapwings, and the two ways in.
  * A browser window on the horizon shows your Home PC live (that's the desktop-to-desktop client),
- * a phone leans against it (the phone app), and the Home PC it shows sits far off on the hill.
+ * a phone leans against it with the same page open in its browser, and the Home PC it shows sits far off on the hill.
  * The window's live screen follows `--face` (0 → 1) so the intro can flicker it on.
  */
 export const Scene = forwardRef<HTMLDivElement>(function Scene(_, ref) {
@@ -127,6 +127,7 @@ export const Scene = forwardRef<HTMLDivElement>(function Scene(_, ref) {
             <i />
             <i />
           </div>
+          <span className={styles.phoneUrl}>lapwing.club</span>
           <div className={styles.phoneBubble}>Zip my downloads</div>
           <div className={`${styles.phoneBubble} ${styles.phoneReply}`}>Done.</div>
         </div>

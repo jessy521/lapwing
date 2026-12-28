@@ -69,7 +69,7 @@ class Runtime:
     def __init__(self, settings: Settings):
         token = device_token()
         if not token or not settings.device_id:
-            raise SystemExit("Not paired. Run `lapwing pair` and scan the QR code with the Lapwing app.")
+            raise SystemExit("Not paired. Run `lapwing pair` and open its link in your browser.")
         self.settings = settings
         self.channel = ControlChannel(settings.server_url, token, self.on_message)
         # everything to/from phones is end-to-end encrypted, one key per paired phone
@@ -398,7 +398,7 @@ class Runtime:
             from .pair import forget_pairing
 
             forget_pairing(self.settings)
-            raise SystemExit("Not paired: this laptop was removed from your account on the phone. "
+            raise SystemExit("Not paired: this laptop was removed from your account. "
                              "Choose Pair a phone to pair again.") from None
         finally:
             from . import policy

@@ -10,7 +10,7 @@ AppId={{6E2B6F43-4C1D-4E6A-9C55-2F1B0A7D3C91}
 AppName=Lapwing
 AppVersion={#AppVersion}
 AppPublisher=Lapwing
-AppComments=Control this PC from your phone: chat with an AI agent, see the screen, take over. End-to-end encrypted.
+AppComments=Reach this PC from any browser: see the screen, take over, or ask the AI agent. End-to-end encrypted.
 DefaultDirName={autopf}\Lapwing
 DisableProgramGroupPage=yes
 DisableDirPage=yes
@@ -31,7 +31,7 @@ CloseApplications=yes
 RestartApplications=no
 
 [Tasks]
-Name: "startup"; Description: "Start Lapwing when I sign in (so my phone can always reach this PC)"
+Name: "startup"; Description: "Start Lapwing when I sign in (so I can always reach this PC)"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [InstallDelete]
@@ -45,7 +45,7 @@ Source: "dist\Lapwing\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 [Icons]
 Name: "{autoprograms}\Lapwing"; Filename: "{app}\Lapwing.exe"
 Name: "{autoprograms}\Lapwing Panel"; Filename: "{app}\panel\LapwingPanel.exe"; IconFilename: "{app}\Lapwing.exe"; \
-  Comment: "Models and API keys, phones, activity and settings"
+  Comment: "Models and API keys, devices, activity and settings"
 Name: "{autodesktop}\Lapwing"; Filename: "{app}\Lapwing.exe"; Tasks: desktopicon
 
 [Registry]
@@ -67,7 +67,7 @@ Filename: "{app}\lapwing-cli.exe"; Parameters: "unlock disable"; Flags: runhidde
 Filename: "{sys}\reg.exe"; Parameters: "delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Lapwing /f"; \
   Flags: runhidden; RunOnceId: "RemoveLogin"
 ; Settings, pairing and the log stay in %USERPROFILE%\.deskpilot (keys in Credential Manager), so a reinstall
-; keeps working with the same phone. Delete that folder to remove them too.
+; keeps working with the same devices. Delete that folder to remove them too.
 
 [Code]
 // Stop a running Lapwing (tray, agent, screen process) before replacing its files on an upgrade.

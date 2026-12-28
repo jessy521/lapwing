@@ -78,7 +78,7 @@ const VIEWS: View[] = [
     name: 'Your computers',
     text: 'Every computer you pair, one click away.',
     src: computers,
-    alt: 'The browser client’s sidebar listing your computers: the vivobook, online, and a MacBook Pro. Beside it, the vivobook’s live screen shows the Lapwing website open in Edge.',
+    alt: 'The browser client’s start page with three sample computers, each with its last picture: a Home PC and a Work laptop, online, and a Studio Mac, asleep.',
     size: [2000, 992],
     focus: '0 0',
   },
@@ -116,7 +116,7 @@ const DECK = [
   { x: -320, y: -88, r: -11, s: 0.64, b: 0.44 },
 ];
 
-/** Desktop to desktop: a deck of real screenshots, one card per toolbar action, that swap as you pick them. */
+/** Lapwing in a browser tab: a deck of real screenshots, one card per toolbar action, that swap as you pick them. */
 export function BrowserView({ reduced }: { reduced: boolean }) {
   const [active, setActive] = useState(SOUND);
   const [inView, setInView] = useState(false);
@@ -196,18 +196,18 @@ export function BrowserView({ reduced }: { reduced: boolean }) {
       data-nav-link="Product"
       style={{ '--step': `${STEP_MS}ms` } as CSSProperties}
     >
-      <h2 id="browser-title" className={styles.title} aria-label="Or from any desktop.">
+      <h2 id="browser-title" className={styles.title} aria-label="Your whole computer, in a tab.">
         <span className={`${styles.head} ${styles.first} trim`} aria-hidden="true" data-reveal-words>
-          <Words text="Or from" />
+          <Words text="Your whole computer," />
         </span>
         <span className={`${styles.head} ${styles.second} trim`} aria-hidden="true" data-reveal-words>
-          <Words text="any" /> <Words text="desktop." className={styles.accent} />
+          <Words text="in a" /> <Words text="tab." className={styles.accent} />
         </span>
       </h2>
 
       <p className={styles.lead} data-reveal>
-        Open Lapwing in Chrome, Edge, Firefox or Safari on another computer and you get the same thing: the live screen,
-        your hands on it, and the assistant beside it. Nothing to install.
+        Open lapwing.club in Chrome, Edge, Firefox or Safari and sign in. You get the live screen with sound, your mouse
+        and keyboard on it, your files, and an assistant beside it. Nothing to install on the computer you’re using.
       </p>
 
       <div
@@ -309,7 +309,7 @@ export function BrowserView({ reduced }: { reduced: boolean }) {
 
       <p className={styles.caption}>{view.text}</p>
       <p className={styles.note} data-reveal>
-        Real screenshots of a Windows laptop controlled from a browser on another computer. Personal details and the
+        Real screenshots of a Windows laptop controlled from a browser on another computer; the computer list uses sample names. Personal details and the
         news feed are blurred, and so is the music video; the wallpaper and the sunrise video are our own illustrations.
       </p>
     </section>
