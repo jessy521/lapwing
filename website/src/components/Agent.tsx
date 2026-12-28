@@ -37,7 +37,7 @@ const DEMOS: Demo[] = [
 const FACTS = [
   { title: 'Full control', text: 'Mouse, keyboard, apps, files and the terminal, on Mac and Windows.' },
   { title: 'You decide', text: 'Anything that changes your computer waits for your OK on the screen you’re holding.' },
-  { title: 'Voice or keys', text: 'Hold to talk on the phone app, or type from the phone or any browser.' },
+  { title: 'Voice or keys', text: 'Talk or type, in any browser, on a phone or at a desk.' },
 ];
 
 const HOLD_END = 2.6; // seconds the finished demo stays before the next one

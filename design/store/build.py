@@ -1,11 +1,14 @@
 """Builds the store and directory images (macOS, needs Google Chrome and Pillow):
 
-    cd mobile && flutter test --no-pub --update-goldens tool/store_screens_test.dart   # the app's screens
     python3 design/store/build.py
+
+The Google Play set needs the phone app's screens first, and is skipped without them (no phone app is released):
+
+    cd mobile && flutter test --no-pub --update-goldens tool/store_screens_test.dart
 
 play/        1080 x 1920 phone screenshots for Google Play
 directories/ 1270 x 760 images for Product Hunt, AlternativeTo, SaaSHub and the like
-The phone screens are the app's own code with sample data; the browser screens are real sessions, with the
+The directory images use only the browser: real sessions, or the real page with simulated computers, with the
 Windows wallpaper (a Microsoft photo) and desktop icons covered by our own drawing, wallpaper.svg.
 """
 import pathlib
@@ -53,6 +56,14 @@ def phone(screen, width, style, live=False):
             f'<div style="position:relative"><img src="{(APP / (screen + ".png")).as_uri()}">{over}</div></div></div>')
 
 
+def browser_phone(shot, width, style):
+    """The same frame round a screenshot of lapwing.club/app at phone size."""
+    pad = round(width * 0.028)
+    return (f'<div class="phone" style="width:{width}px;padding:{pad}px;border-radius:{width * .095:.0f}px;{style}">'
+            f'<div class="in" style="border-radius:{width * .07:.0f}px"><div style="height:{width * .045:.0f}px"></div>'
+            f'<img src="{(WEB / shot).as_uri()}"></div></div>')
+
+
 def render(name, w, h, body):
     with tempfile.TemporaryDirectory() as tmp:
         page = pathlib.Path(tmp) / "p.html"
@@ -96,10 +107,10 @@ play("3-approve", "It asks before <em>making changes.</em>", "approval")
 play("4-permissions", "You choose what <em>it can reach.</em>", "permissions")
 play("5-computers", "All your computers, <em>one tap away.</em>", "laptops")
 
-wide("1-overview", "Control your computer <em>from your phone.</em>",
-     window("browser-full.webp", "left:56px;top:168px;width:1000px") + phone("live", 300, "left:900px;top:150px", live=True))
-wide("2-ask", "Just say what <em>you need.</em>",
-     phone("chat", 294, "left:290px;top:146px") + phone("approval", 294, "left:686px;top:146px"))
+wide("1-overview", "Your computer, <em>from any browser.</em>",
+     window("browser-full.webp", "left:56px;top:168px;width:1000px") + browser_phone("proof-chat.webp", 270, "left:930px;top:134px"))
+wide("2-ask", "Sign in, ask, <em>done.</em>",
+     browser_phone("proof-laptops.webp", 264, "left:310px;top:140px") + browser_phone("proof-chat.webp", 264, "left:696px;top:140px"))
 wide("3-browser", "Works in <em>any browser.</em>", window("browser-chat.webp", "left:56px;top:162px;width:1158px"))
 wide("4-permissions", "You choose <em>what it can reach.</em>",
      window("browser-rules.webp", "left:225px;top:152px;width:820px"))
@@ -110,4 +121,4 @@ def run(jobs):
 
 
 if __name__ == "__main__":
-    run(JOBS)
+    run([j for j in JOBS if APP.exists() or not j[0].startswith("play/")])

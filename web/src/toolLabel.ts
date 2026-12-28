@@ -64,8 +64,37 @@ export function toolLabel(t: Pick<ToolEvent, 'name' | 'args' | 'summary'>): stri
     case 'write_file':
       return `Write ${s('path')}`
     case 'screenshot':
-      return 'Screenshot'
+    case 'screen_look':
+      return 'Look at the screen'
+    case 'screen_click':
+      return s('target') ? `Click ${quoted(s('target'))}` : 'Click on the screen'
+    case 'screen_scroll':
+      return 'Scroll'
+    case 'screen_lock':
+      return 'Lock the computer'
+    case 'display_brightness':
+      return 'Change the brightness'
+    case 'edit_file':
+      return `Edit ${s('path')}`
+    case 'find_files':
+      return `Look for files named ${quoted(s('pattern'))}`
+    case 'search_files':
+      return `Search in files for ${quoted(s('pattern') || s('query'))}`
+    case 'send_file_to_phone':
+      return `Send you ${s('path')}`
+    case 'web_search':
+      return `Search the web for ${quoted(s('query'))}`
+    case 'web_fetch':
+      return `Read ${host(s('url'))}`
+    case 'wait':
+      return 'Wait a moment'
+    case 'memory':
+      return 'Use its notes'
+    case 'update_plan':
+      return 'Update the plan'
+    case 'hand_over':
+      return 'Hand over to you'
     default:
-      return t.name
+      return cap(t.name.replaceAll('_', ' '))
   }
 }

@@ -55,7 +55,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>LSUIElement</key><true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Lapwing runs commands you approve on your phone, some of which control other apps.</string>
+	<string>Lapwing runs commands you approve, some of which control other apps.</string>
 </dict>
 </plist>
 PLIST

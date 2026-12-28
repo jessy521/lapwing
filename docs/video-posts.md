@@ -1,31 +1,31 @@
 # Post texts for the demo video
 
 YouTube takes `design/video/lapwing-final.mp4`. Shorts, Reels and TikTok take `design/video/lapwing-final-tall.mp4`.
-Every claim is true today. The Android app isn't mentioned because it isn't public on Google Play yet.
+Every claim is true today. There are no phone apps: the phone in the video is a way in to the website.
 
 ## YouTube
 
 **Title**
 
 ```text
-Control Your Laptop From Your Phone With AI | Lapwing
+Access Your Laptop From Any Browser, With AI | Lapwing
 ```
 
 **Description**
 
 ```text
-See and control your computer from your phone: https://lapwing.club
+See and control your computer from any browser: https://lapwing.club
 
-Left a file on your computer? With Lapwing you can watch its screen from your phone, take over with touch, or just ask the built-in AI assistant to do it for you. It asks before making changes.
+Left a file on your computer? With Lapwing you can open a website on your phone, watch its screen, take over with touch, or just ask the built-in AI assistant to do it for you. It asks before making changes.
 
 What it does
 • Shows your computer's screen live, with sound
 • Lets you take control by touch, or with a mouse and keyboard
 • Does tasks when you ask, like zipping last month's invoices
-• Lets you choose which folders and apps each phone can reach
+• Lets you choose which folders and apps each browser can reach
 • End-to-end encrypts chat, the live screen and your input
 
-Works with: Macs with Apple silicon (macOS 13 or later) and Windows 10 and 11. Open it on your phone in the browser, with nothing to install there.
+Works with: Macs with Apple silicon (macOS 13 or later) and Windows 10 and 11. Open it in the browser on any phone, tablet or computer, with nothing to install there.
 Price: free. For the assistant, use a local Ollama model, a free Gemini or Groq key, or your own Claude key.
 
 How to control a laptop from your phone: https://lapwing.club/control-laptop-from-phone/
@@ -39,7 +39,7 @@ The café scene and the voice were made with AI. The app screens show sample dat
 **Tags**
 
 ```text
-control laptop from phone, control pc from phone, remote desktop, remote desktop app, access computer from phone, control mac from phone, ai assistant, ai agent, anydesk alternative, teamviewer alternative, lapwing
+control laptop from phone, control pc from phone, remote desktop, remote desktop browser, access computer from phone, control mac from phone, ai assistant, ai agent, anydesk alternative, teamviewer alternative, lapwing
 ```
 
 **Pinned comment**
@@ -62,7 +62,7 @@ Left a file on your computer? Ask your phone. #shorts
 **Description**
 
 ```text
-Say what you need, approve it, done. Lapwing lets you see and control your computer from your phone, with an AI assistant built in. Free for Mac and Windows: lapwing.club
+Say what you need, approve it, done. Lapwing lets you see and control your computer from any browser, with an AI assistant built in. Free for Mac and Windows: lapwing.club
 
 Café scene and voice made with AI. App screens show sample data.
 

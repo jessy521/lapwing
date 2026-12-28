@@ -106,7 +106,7 @@ export function Access({ ready, reduced }: { ready: boolean; reduced: boolean })
           </span>
         </h2>
         <p className={`${styles.lead} trim`} data-reveal>
-          Full control doesn’t have to mean full access. Every phone and browser gets its own rules for which
+          Full control doesn’t have to mean full access. Every browser you pair gets its own rules for which
           folders and apps it can see, open or change, and Lapwing blocks anything outside them.
         </p>
       </header>
@@ -117,7 +117,7 @@ export function Access({ ready, reduced }: { ready: boolean; reduced: boolean })
           <div className={styles.slipTop}>
             <div>
               <span className={styles.kicker}>Access for</span>
-              <span className={styles.device}>Sam’s iPhone</span>
+              <span className={styles.device}>Safari on iPhone</span>
             </div>
             <div className={styles.presets} role="group" aria-label="Preset">
               {PRESETS.map((p) => (
@@ -131,7 +131,7 @@ export function Access({ ready, reduced }: { ready: boolean; reduced: boolean })
             {preset}: {PRESET_HINT[preset]}
           </p>
 
-          <div className={styles.table} role="table" aria-label={`What Sam’s iPhone can do with the ${preset} preset`}>
+          <div className={styles.table} role="table" aria-label={`What Safari on iPhone can do with the ${preset} preset`}>
             <div className={`${styles.row} ${styles.scale}`} role="row">
               <span role="columnheader" className="sr-only">
                 Folder or app
@@ -181,7 +181,7 @@ export function Access({ ready, reduced }: { ready: boolean; reduced: boolean })
         <div className={styles.guard} data-guard data-reveal>
           <div className={styles.guardTop}>
             <span className={`${styles.guardTitle} trim`}>When it oversteps</span>
-            <span className={styles.guardDevice}>Sam’s iPhone</span>
+            <span className={styles.guardDevice}>Safari on iPhone</span>
           </div>
           <ol className={styles.attempts}>
             {ATTEMPTS.map((a, i) => (
@@ -205,7 +205,7 @@ export function Access({ ready, reduced }: { ready: boolean; reduced: boolean })
             </span>
           </div>
           <div className={styles.paused} data-paused>
-            <b>Sam’s iPhone is paused</b>
+            <b>Safari on iPhone is paused</b>
             <span>Screen dark · task stopped · you’ve been notified on the computer</span>
           </div>
         </div>

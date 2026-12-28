@@ -11,68 +11,72 @@
 <h1>Lapwing privacy policy</h1>
 <p class="muted">Last updated {{.Updated}}</p>
 
-<p>Lapwing lets you chat with your own laptop from your phone: an AI agent on the laptop does what you ask,
-and you can watch the laptop's screen live. This page explains what data the Lapwing app, the laptop agent
-and the Lapwing server handle, and what they don't.</p>
+<p>Lapwing lets you use your own computer from a web browser on your phone, tablet or another computer: you can
+watch and control its screen, and ask an AI agent on it to do things for you. This page explains what data the
+Lapwing website, the agent on your computer and the Lapwing server handle, and what they don't.</p>
 
 <h2>The short version</h2>
 <ul>
   <li>Your chats, commands, approvals and the live screen are <strong>end-to-end encrypted</strong> between
-      your phone and your laptop. Our server passes them along but can't read them.</li>
-  <li>Your account on the server is only your email address, a hash of your password and a list of your laptops.
+      your browser and your computer. Our server passes them along but can't read them.</li>
+  <li>Your account on the server is only your email address, a hash of your password and a list of your computers.
       The server also keeps technical logs, described below.</li>
   <li>No ads, no analytics, no tracking, and we never sell data.</li>
-  <li>You can delete your account at any time, in the app or on <a href="/delete-account">this page</a>.</li>
+  <li>You can delete your account at any time, on <a href="/delete-account">this page</a>.</li>
 </ul>
 
 <h2>What the Lapwing server stores</h2>
 <ul>
   <li><strong>Account:</strong> your email address, your password hashed with bcrypt (we never see or store the
       password itself), and when the account was created.</li>
-  <li><strong>Laptops:</strong> for each laptop you pair, its name, its operating system, a hash of its access
+  <li><strong>Computers:</strong> for each computer you pair, its name, its operating system, a hash of its access
       token, when it was paired and when it was last online.</li>
-  <li><strong>Pairing records:</strong> the public keys and checks exchanged while you pair a phone with a
-      laptop. These contain no secrets that could decrypt your traffic.</li>
+  <li><strong>Pairing records:</strong> the public keys and checks exchanged while you pair a browser with a
+      computer. These contain no secrets that could decrypt your traffic.</li>
 </ul>
 
 <h2>What the server sees but doesn't store</h2>
-<p>To pass messages between your phone and laptop, the server sees which of your devices are talking, and
+<p>To pass messages between your browser and computer, the server sees which of your devices are talking, and
 the size and timing of the encrypted messages. It can't see what's inside them. Like most web services, it
 keeps technical logs (time and the address that was called) to keep the service running. When a sign-in fails,
-the log also records the email address that was entered, the IP address it came from and the type of app or
+the log also records the email address that was entered, the IP address it came from and the type of
 browser used, so that password guessing can be spotted and blocked. It never records the password.</p>
 
 <h2>Live screen video</h2>
 <p>The live screen is sent through a video relay (LiveKit). Each streaming session uses a new encryption key
-that only your phone and laptop have, so the relay carries video it can't watch.</p>
+that only your browser and computer have, so the relay carries video it can't watch.</p>
 
 <h2>AI providers</h2>
-<p>The AI agent runs on your laptop and sends your requests straight to the AI provider <em>you</em> chose
+<p>The AI agent runs on your computer and sends your requests straight to the AI provider <em>you</em> chose
 during setup (for example Google Gemini or Groq), using your own API key. Those requests don't go through the
 Lapwing server, and the provider's own privacy policy applies to them. Some free tiers may use what you send to
-improve their models; the laptop's setup warns you about this, and you can use a local model (Ollama) so nothing
-leaves your laptop.</p>
+improve their models; its setup warns you about this, and you can use a local model (Ollama) so nothing
+leaves your computer.</p>
 
-<h2>Phone permissions</h2>
+<h2>What your browser may ask for</h2>
 <ul>
-  <li><strong>Camera:</strong> used only to scan the pairing QR code on your laptop's screen. Images aren't
+  <li><strong>Camera:</strong> used only to scan the pairing QR code on your computer's screen. Images aren't
       saved or sent anywhere.</li>
-  <li><strong>Microphone:</strong> used only when you tap the mic to speak a message. Speech is turned into text
-      by your phone's speech recognition service (on most Android phones, Google's), and only the text is sent,
-      encrypted, to your laptop.</li>
-  <li><strong>Network:</strong> to reach the Lapwing server and the video relay.</li>
+  <li><strong>Microphone:</strong> used only when you tap the mic to speak a message. The recording is sent, end-to-end
+      encrypted, to your computer, which turns it into text with the AI provider you set up there (Gemini or Groq).
+      Our server can't hear it.</li>
+  <li><strong>Clipboard:</strong> used only when you copy or paste between this device and your computer. The text
+      is sent end-to-end encrypted.</li>
+  <li><strong>Notifications:</strong> optional, shown by the open Lapwing tab itself. They don't pass through our
+      server.</li>
 </ul>
 
 <h2>Data on your own devices</h2>
-<p>Your sign-in token and encryption keys are stored in your phone's secure storage. The laptop keeps its keys
+<p>Your browser keeps your sign-in token, its encryption keys (in a form web pages can use but not read out) and a
+small last picture of each computer in its own storage for this site. We don't use tracking cookies. <em>Settings,
+then Forget</em> deletes the keys, and clearing the site's data removes everything. Your computer keeps its keys
 in the system keychain (macOS Keychain or Windows Credential Manager) and a log of what the agent did in
 <code>~/.deskpilot</code>. This data stays on your devices.</p>
 
 <h2>Deleting your data</h2>
-<p>Delete your account in the app (tap the account icon, then <em>Delete account</em>) or on the
-<a href="/delete-account">account deletion page</a>. This immediately removes your email address, password hash
-and laptop list from the server and disconnects every laptop. Technical logs expire on their own.
-To remove data from a laptop, run <code>lapwing unpair</code> on it, or uninstall the agent.</p>
+<p>Delete your account on the <a href="/delete-account">account deletion page</a> (also linked in Settings). This immediately removes your email address, password hash
+and list of computers from the server and disconnects every computer. Technical logs expire on their own.
+To remove data from a computer, run <code>lapwing unpair</code> on it, or uninstall the agent.</p>
 
 <h2>Sharing</h2>
 <p>We don't sell or share your data with anyone, except when the law requires us to. There's very little we

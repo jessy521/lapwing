@@ -16,7 +16,7 @@ def cmd_pair(args: argparse.Namespace) -> None:
     if args.server:
         s.server_url = args.server
         s.save()
-    run_cli(s, as_json=args.json)
+    run_cli(s, as_json=args.json, kind="phone" if args.phone else "browser")
 
 
 def _one_phone(phones: dict, want: str | None):
@@ -320,7 +320,7 @@ def cmd_unpair(_: argparse.Namespace) -> None:
     forget_all()
     s.device_id = None
     s.save()
-    print("Unpaired. Also remove this laptop in the phone app (long-press it → Remove). "
+    print("Unpaired. Also remove this computer at lapwing.club/app (⋯ → Remove from your account). "
           "Run `lapwing pair` to pair again.")
 
 
@@ -405,9 +405,10 @@ def main() -> None:
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("setup", help="configure free LLM providers").set_defaults(fn=cmd_setup)
-    p = sub.add_parser("pair", help="show a QR code to pair a phone (first phone or another one)")
+    p = sub.add_parser("pair", help="show a link and QR code to pair a browser")
     p.add_argument("--server", help="backend URL (saved for next time)")
-    p.add_argument("--json", action="store_true", help="machine-readable output (used by the menu bar app)")
+    p.add_argument("--json", action="store_true", help="machine-readable output (used by the Windows tray)")
+    p.add_argument("--phone", action="store_true", help="pair the Lapwing phone app instead of a browser")
     p.set_defaults(fn=cmd_pair)
     p = sub.add_parser("invite", help="a link for someone to watch this computer (you let them in here)")
     p.add_argument("--minutes", type=int, default=60, choices=[30, 60, 240], help="how long the link works")

@@ -22,9 +22,9 @@ export function PrivateVisual() {
         ))}
       </div>
       <div className={styles.safety}>
-        <span className={styles.safetyLabel}>Safety code</span>
-        <span className={styles.code}>4821 · 9930 · 1172</span>
-        <span className={styles.match}>✓ Matches your Mac</span>
+        <span className={styles.safetyLabel}>Pair a browser</span>
+        <span className={styles.code}>lapwing.club/app</span>
+        <span className={styles.match}>✓ Chrome on Windows</span>
       </div>
     </div>
   );
@@ -43,7 +43,7 @@ export function AnywhereVisual() {
       </svg>
       <div className={`${styles.node} ${styles.nodePhone}`}>
         <span className={styles.nodeIcon}>▯</span>
-        <b>Your phone</b>
+        <b>Your browser</b>
         <em>5G, Lisbon</em>
       </div>
       <div className={`${styles.node} ${styles.nodeLaptop}`}>
@@ -65,9 +65,9 @@ export function ComputersVisual() {
   return (
     <div className={styles.computers} aria-hidden>
       <div className={styles.from}>
-        <span className={styles.fromOn}>iPhone</span>
-        <span>Android</span>
-        <span>Browser</span>
+        <span className={styles.fromOn}>Chrome</span>
+        <span>Safari</span>
+        <span>Edge</span>
       </div>
       <ul className={styles.list}>
         {rows.map((r) => (

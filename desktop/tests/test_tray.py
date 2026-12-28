@@ -115,3 +115,30 @@ def test_left_click_opens_the_menu(monkeypatch):
     icon_cls = tray.tray_icon_class()
     icon_cls._on_notify(object.__new__(icon_cls), 0, win32.WM_LBUTTONUP)
     assert seen == [win32.WM_RBUTTONUP]
+
+
+def test_pairing_opens_the_panel_and_falls_back_to_our_own_window(monkeypatch):
+    app = tray.TrayApp.__new__(tray.TrayApp)
+    app.status, app.pairing = tray.Status(), None
+    pages, shown = [], []
+    has_panel = True
+
+    class Window:
+        alive = True
+
+        def __init__(self, *_a, **_k):
+            pass
+
+        def show(self):
+            shown.append(1)
+
+    app.open_panel = lambda page="": pages.append(page) or has_panel
+    monkeypatch.setattr(tray, "PairWindow", Window)
+    app.pair_or_devices()
+    assert pages == ["pair"] and not shown
+    app.status.phone = "Safari on iPhone"
+    app.pair_or_devices()
+    assert pages == ["pair", "phones"] and not shown
+    has_panel = False
+    app.pair_or_devices()
+    assert shown == [1]

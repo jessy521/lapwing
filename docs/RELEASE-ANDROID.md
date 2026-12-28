@@ -1,5 +1,8 @@
 # Releasing the Android app on Google Play
 
+> **On hold since 28 December 2026.** Lapwing is used in the browser (lapwing.club); no phone app is released or
+> promoted. Kept in case that changes.
+
 Package name: `com.jessy521.deskpilot` (it can never change once the app is on Play).
 
 ## 1. Create the upload key (once)

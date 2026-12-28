@@ -14,7 +14,7 @@
 .head {
   display: flex;
   flex-direction: column;
-  gap: calc(32 * var(--u));
+  gap: calc(48 * var(--u));
 }
 
 .title {
@@ -81,17 +81,6 @@ a.option:focus-visible {
   outline-offset: 3px;
 }
 
-.soon {
-  background: transparent;
-  color: var(--ink-soft);
-  border-style: dashed;
-}
-
-.soon em {
-  font-style: normal;
-  font-size: max(12px, calc(13 * var(--u)));
-}
-
 @media (max-width: 1023px) {
   .download {
     grid-template-columns: 1fr;
@@ -129,4 +118,42 @@ a.option:focus-visible {
 .guide:focus-visible {
   outline: 2px solid var(--amber-text);
   outline-offset: 3px;
+}
+
+/* The way in, written as the address you type. */
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+  min-height: 64px;
+  padding: calc(14 * var(--u)) calc(26 * var(--u));
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-2);
+  font-family: var(--serif);
+  font-size: calc(40 * var(--u));
+  line-height: 1.1;
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.open b {
+  font-weight: 400;
+  color: var(--amber-deep);
+}
+
+.open:hover {
+  background: var(--paper-3);
+}
+
+.inline {
+  color: var(--amber-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .open {
+    font-size: calc(32 * var(--u));
+  }
 }

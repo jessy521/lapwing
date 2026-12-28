@@ -1,9 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { go } from './App'
-import { type ComputerRow, computers, forget, osName, rename, statusOf } from './computers'
+import { type ComputerRow, computers, forget, osName, remove, rename, statusOf } from './computers'
 import { Confirm, Prompt } from './Dialog'
 import { Icon, IconButton } from './icons'
 import { usePhone } from './device'
+import { FirstRun } from './FirstRun'
 import { InstallHint } from './InstallHint'
 import { PairDialog } from './PairDialog'
 
@@ -95,7 +96,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
           <span className="thumb small add-icon">
             <Icon name="plus" />
           </span>
-          Pair with a computer
+          Pair a computer
         </button>
         <div className="grow" />
         <button className={`nav-row ${path === '/settings' ? 'active' : ''}`} onClick={() => go('/settings')}>
@@ -121,7 +122,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
   )
 }
 
-/** The start page on phones, as in the phone app (devices_screen.dart): a list, and a button to pair. */
+/** The start page on phones: a list, and a button to pair. */
 function PhoneHome() {
   const { rows, error } = useComputers()
   const [pairing, setPairing] = useState(false)
@@ -148,7 +149,7 @@ function PhoneHome() {
                   <span className="nav-name">{c.name}</span>
                   <span className={`nav-sub ${c.paired ? '' : 'error'}`}>
                     {c.paired && <span className={`dot ${s}`} />}
-                    {c.paired ? STATUS_TEXT[s] : 'Not paired with this phone · tap to pair'}
+                    {c.paired ? STATUS_TEXT[s] : 'Not paired with this browser · tap to pair'}
                   </span>
                 </span>
               </button>
@@ -156,17 +157,14 @@ function PhoneHome() {
             </div>
           )
         })}
-        {rows?.length === 0 && (
-          <p className="phone-empty">
-            No computers yet. Install Lapwing on your computer from lapwing.club and sign in there. Then choose Devices →
-            Pair a browser…, tap Pair computer here and scan the code.
-          </p>
-        )}
+        {rows?.length === 0 && <FirstRun onPair={() => setPairing(true)} />}
       </div>
-      <button className="primary fab" onClick={() => setPairing(true)}>
-        <Icon name="qr" size={20} />
-        Pair computer
-      </button>
+      {!!rows?.length && (
+        <button className="primary fab" onClick={() => setPairing(true)}>
+          <Icon name="qr" size={20} />
+          Pair a computer
+        </button>
+      )}
       {pairing && <PairDialog onClose={() => setPairing(false)} />}
     </>
   )
@@ -205,10 +203,10 @@ export function Thumb({ c, small }: { c: ComputerRow; small?: boolean }) {
   )
 }
 
-/** Rename (on the account) and Forget on this browser. */
+/** Rename and Remove (on the account), and Forget (on this browser only). */
 export function ComputerMenu({ c }: { c: ComputerRow }) {
   const [open, setOpen] = useState(false)
-  const [dialog, setDialog] = useState<'rename' | 'forget' | null>(null)
+  const [dialog, setDialog] = useState<'rename' | 'forget' | 'remove' | null>(null)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -231,6 +229,9 @@ export function ComputerMenu({ c }: { c: ComputerRow }) {
               Forget on this browser…
             </button>
           )}
+          <button role="menuitem" className="danger-text" onClick={() => (setOpen(false), setDialog('remove'))}>
+            Remove from your account…
+          </button>
         </div>
       )}
       {dialog === 'rename' && (
@@ -261,6 +262,24 @@ export function ComputerMenu({ c }: { c: ComputerRow }) {
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog === 'remove' && (
+        <Confirm
+          title={`Remove ${c.name} from your account?`}
+          body={
+            <>
+              None of your browsers or devices can reach {c.name} any more, until you pair it again at that computer.
+              Nothing on the computer itself is deleted.
+            </>
+          }
+          action="Remove"
+          danger
+          onConfirm={async () => {
+            await remove(c.id)
+            if (location.pathname.endsWith(`/c/${c.id}`)) go('/')
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </div>
   )
 }
@@ -273,7 +292,8 @@ export function Home() {
     <div className="page">
       <h1>Your computers</h1>
       {error && <p className="error">{error}</p>}
-      <div className="cards">
+      {rows?.length === 0 && <FirstRun onPair={() => setPairing(true)} />}
+      {rows?.length !== 0 && <div className="cards">
         {rows === null
           ? [0, 1, 2].map((i) => <div key={i} className="card-computer skeleton" />)
           : rows.map((c) => {
@@ -298,15 +318,9 @@ export function Home() {
             })}
         <button className="card-computer card-add" onClick={() => setPairing(true)}>
           <Icon name="plus" size={22} />
-          Pair with a computer
+          Pair a computer
         </button>
-      </div>
-      {rows && rows.length === 0 && (
-        <p className="muted">
-          No computers on this account yet. Install Lapwing on a computer, then pair this browser from its Lapwing panel
-          (Devices → Pair a browser…).
-        </p>
-      )}
+      </div>}
       <p className="muted small foot">Everything between this browser and your computers is end-to-end encrypted.</p>
       {pairing && <PairDialog onClose={() => setPairing(false)} />}
     </div>

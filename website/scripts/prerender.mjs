@@ -27,10 +27,10 @@ const app = {
   '@type': 'SoftwareApplication',
   name: 'Lapwing',
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'macOS, Windows, iOS, Android, web browser',
+  operatingSystem: 'Web browser, macOS, Windows',
   description,
   featureList: [
-    'Remote desktop from a phone or any web browser',
+    'Remote desktop from any web browser, on a phone, tablet or computer',
     'AI assistant that carries out tasks by voice or text, with your approval',
     'Per-device access rules for folders and apps',
     'Live screen with sound and take-over by touch, mouse and keyboard',
@@ -60,8 +60,8 @@ if (!clip) throw new Error('The page has no demo video');
 const demo = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
-  name: 'Lapwing demo: control your computer from your phone',
-  description: 'Ask your phone for a file on your computer, approve the step, and it is done.',
+  name: 'Lapwing demo: use your computer from your phone',
+  description: 'Open Lapwing in a browser, ask for a file on your computer, approve the step, and it is done.',
   uploadDate: '2026-12-24T12:00:00+05:30',
   duration: 'PT35S',
   contentUrl: site + clip[1],

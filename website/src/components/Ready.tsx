@@ -2,12 +2,13 @@ import { forwardRef } from 'react';
 import styles from './Ready.module.css';
 import { PlusIcon, Wordmark } from './Icons';
 import { Words } from './Words';
+import { LINKS } from '../links';
 import chat from '../assets/proof-chat.webp';
 import laptops from '../assets/proof-laptops.webp';
 
 export const Ready = forwardRef<HTMLElement>(function Ready(_, ref) {
   return (
-    <section ref={ref} className={styles.ready} data-ready="section" aria-label="Live screen" data-nav="paper" data-nav-link="Product">
+    <section ref={ref} className={styles.ready} data-ready="section" aria-label="On your phone" data-nav="paper" data-nav-link="Product">
       <div className={styles.wordmark} data-ready="wordmark">
         <Wordmark className={styles.wordmarkImg} />
       </div>
@@ -15,12 +16,12 @@ export const Ready = forwardRef<HTMLElement>(function Ready(_, ref) {
       <div className={styles.device} data-ready="device">
         <div className={styles.float} data-ready="float">
           <div className={styles.art} data-ready="art">
-            {/* Real iPhone screenshots, stacked: the computer list behind, a live session in front. */}
+            {/* Lapwing's phone layout with sample data: the computer list behind, a session in front. */}
             <div className={styles.stack}>
               <figure className={`${styles.phone} ${styles.back}`}>
                 <img
                   src={laptops}
-                  alt="The Lapwing iPhone app’s list of paired computers: a MacBook Pro online and a Vivobook offline."
+                  alt="Lapwing open in a phone’s browser, listing three computers: a Home PC and a Work laptop online, and a Studio Mac asleep."
                   width={920}
                   height={2000}
                   loading="lazy"
@@ -30,7 +31,7 @@ export const Ready = forwardRef<HTMLElement>(function Ready(_, ref) {
               <figure className={`${styles.phone} ${styles.front}`}>
                 <img
                   src={chat}
-                  alt="The Lapwing iPhone app in a live session with a MacBook Pro: the Mac’s screen streams at the top, and below, the request “play tum hi ho on Spotify”, the assistant’s steps, and its reply that the song is now playing."
+                  alt="Lapwing in a phone’s browser, connected to a Home PC: its screen at the top, and below, a request to zip last month’s invoices, the assistant’s steps, and its reply that the zip is on the desktop."
                   width={920}
                   height={2000}
                   loading="lazy"
@@ -57,13 +58,13 @@ export const Ready = forwardRef<HTMLElement>(function Ready(_, ref) {
       </a>
 
       <p className={`${styles.text} trim`} data-ready="item">
-        Lapwing streams your screen to your phone or any browser in real time, sound included. Tap, scroll and type on it to
-        take over, or sit back and watch your assistant do the work.
-        <span className={styles.note}>Real iPhone screenshots. Parts of the Mac’s screen are blurred.</span>
+        The same page fits your phone. Tap, scroll and type on the live screen to take over, or ask and watch the
+        assistant do the work. There’s no app to download: it’s lapwing.club, in the browser you already have.
+        <span className={styles.note}>Lapwing’s own phone layout, with sample data.</span>
       </p>
 
-      <a href="#download" className={styles.button} data-ready="item">
-        <span className="trim">Get Lapwing</span>
+      <a href={LINKS.webApp} className={styles.button} data-ready="item">
+        <span className="trim">Open Lapwing</span>
       </a>
 
       <a href="#features" className={`${styles.scroll} trim`} data-ready="item" data-scroll-to="features">

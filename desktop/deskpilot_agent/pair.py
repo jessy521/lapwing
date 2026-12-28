@@ -1,8 +1,9 @@
 """Pair this laptop with a phone or a browser via a QR code or link (see e2ee.py for why this is safe
 against the backend).
 
-  lapwing pair           → shows a QR code in the terminal; scan it with the Lapwing app
-  lapwing pair --json    → the same as JSON lines, for the menu bar app to draw its own QR window
+  lapwing pair           → shows a link (and its QR code) in the terminal; open it in the browser to pair
+  lapwing pair --json    → the same as JSON lines, for the Windows tray's own window
+  lapwing pair --phone   → a code for the Lapwing phone app instead
 
 Used for the first phone (which also puts this laptop on that phone's account) and for adding more phones.
 A browser offer (kind="browser") gives a https link to the web app instead of a lapwing:// one, with the
@@ -235,9 +236,19 @@ def forget_pairing(settings: Settings) -> None:
     settings.save()
 
 
-def run_cli(settings: Settings, as_json: bool = False) -> None:
+def first_preset() -> str:
+    """What a browser may do unless someone chooses: the first one paired is the owner's own (Trusted); later
+    ones start as Guest."""
+    return "guest" if any(p.kind != "guest" for p in e2ee.load_phones().values()) else "trusted"
+
+
+def run_cli(settings: Settings, as_json: bool = False, kind: str = "browser") -> None:
     import json
     import sys
+
+    from . import policy
+
+    rules = policy.presets()[first_preset()] if kind == "browser" else None
 
     def show(url: str, expires: float) -> None:
         if as_json:
@@ -249,11 +260,15 @@ def run_cli(settings: Settings, as_json: bool = False) -> None:
             segno.make(url, error="m").terminal(compact=True)
         except ImportError:
             pass
-        print("\nScan this with the Lapwing app (Pair laptop → Scan). It expires in 10 minutes.")
-        print(f"No camera? Paste this link in the app instead:\n{url}\n", flush=True)
+        if kind == "browser":
+            print("\nOpen this link in the browser you want to use, or scan the code with your phone's camera. "
+                  f"It works once and expires in 10 minutes:\n{url}\n", flush=True)
+        else:
+            print("\nScan this with the Lapwing app (Pair laptop → Scan). It expires in 10 minutes.")
+            print(f"No camera? Paste this link in the app instead:\n{url}\n", flush=True)
 
     try:
-        phone = asyncio.run(pair(settings, show))
+        phone = asyncio.run(pair(settings, show, kind=kind, rules=rules))
     except (PairingError, httpx.HTTPError) as e:
         if as_json:
             print(json.dumps({"event": "error", "message": str(e)}), flush=True)

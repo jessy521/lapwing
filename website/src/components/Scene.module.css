@@ -319,6 +319,16 @@
   opacity: var(--face);
 }
 
+.phoneUrl {
+  order: -1;
+  padding: 0.12cqw 0.3cqw;
+  border-radius: 100px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.3;
+}
+
 .phoneMini {
   display: grid;
   gap: 0.25cqw;
@@ -380,6 +390,13 @@
   }
   .wide {
     display: none;
+  }
+}
+
+/* Tablets: lift the drawing, so the paragraph under it stays clear. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .scene {
+    top: calc(49.5% - var(--img-w) * 2640 / 4096 * 0.5657);
   }
 }
 

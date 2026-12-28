@@ -360,7 +360,7 @@ export class SessionState {
         const locked = p.locked === true
         if (p.action === 'lock') this.notice(locked ? 'Locked the computer' : 'Couldn\u2019t lock the computer')
         else if (p.action === 'wake')
-          this.notice(locked ? 'The screen is on; it\u2019s locked (unlock it there, or from your phone)' : 'The screen is on')
+          this.notice(locked ? 'The screen is on, and locked' : 'The screen is on')
         return
       }
       case 'policy.state':
