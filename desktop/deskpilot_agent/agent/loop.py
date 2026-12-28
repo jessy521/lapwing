@@ -51,7 +51,8 @@ def _thinking_blocks(chunks: list) -> list[dict]:
 
 
 class Agent:
-    def __init__(self, settings: Settings, router: Router, tools: Registry, send: Send, approvals: ApprovalBroker):
+    def __init__(self, settings: Settings, router: Router | None, tools: Registry, send: Send,
+                 approvals: ApprovalBroker):
         self.settings = settings
         self.router = router
         self.tools = tools

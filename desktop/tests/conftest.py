@@ -1,4 +1,40 @@
+import os
+
+# Before anything imports keyring: tests, and any program they start, never use the real keychain (on a Mac with
+# Lapwing installed each read would put up a password prompt). The fixture below gives tests a working fake.
+os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.null.Keyring"
+
+import keyring
+import keyring.backend
+import keyring.errors
 import pytest
+
+
+class MemoryKeyring(keyring.backend.KeyringBackend):
+    priority = 0  # never picked by itself
+
+    def __init__(self):
+        super().__init__()
+        self.items: dict[tuple[str, str], str] = {}
+
+    def get_password(self, service, username):
+        return self.items.get((service, username))
+
+    def set_password(self, service, username, password):
+        self.items[service, username] = password
+
+    def delete_password(self, service, username):
+        if self.items.pop((service, username), None) is None:
+            raise keyring.errors.PasswordDeleteError(username)
+
+
+keyring.set_keyring(MemoryKeyring())  # also covers code that runs while tests are being collected
+
+
+@pytest.fixture(autouse=True)
+def isolated_keychain():
+    """An empty in-memory keychain for each test."""
+    keyring.set_keyring(MemoryKeyring())
 
 
 @pytest.fixture(autouse=True)

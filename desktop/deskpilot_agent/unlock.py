@@ -332,7 +332,7 @@ def cli(action: str, print_only: bool = False, dialogs: bool = False) -> int:
             return 0
         s = Settings.load()
         if not s.device_id:
-            _tell("Pair a phone first (Lapwing menu → Pair a phone).", dialogs, error=True)
+            _tell("Pair a browser first (Lapwing menu → Pair a browser).", dialogs, error=True)
             return 1
         link = enable(s.device_id)
     except (RuntimeError, OSError) as e:

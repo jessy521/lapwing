@@ -5,7 +5,7 @@ import asyncio
 import logging
 
 from . import policy
-from .agent.llm import build_router
+from .agent.llm import router_or_none
 from .agent.loop import Agent
 from .approvals import ApprovalBroker
 from .browse import FileBrowser
@@ -87,7 +87,7 @@ class Runtime:
         self.approvals = ApprovalBroker(send, settings.approval_timeout_s)
         tools = default_registry(settings)
         tools.add(SendFileToPhone(settings, self.transfers))
-        self.agent = Agent(settings, build_router(settings), tools, send, self.approvals)
+        self.agent = Agent(settings, router_or_none(settings), tools, send, self.approvals)
         self.mcp = MCPManager(settings, tools)  # tools from the user's MCP servers join the registry once connected
         # The live screen runs in its own process, so a crash in capture/LiveKit/input can't stop chat.
         self.screen = ScreenProcess(
@@ -399,7 +399,7 @@ class Runtime:
 
             forget_pairing(self.settings)
             raise SystemExit("Not paired: this laptop was removed from your account. "
-                             "Choose Pair a phone to pair again.") from None
+                             "Choose Pair a browser to pair again.") from None
         finally:
             from . import policy
 
