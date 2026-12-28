@@ -4,6 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('lapwing', {
   call: (cmd, args) => ipcRenderer.invoke('call', cmd, args),
   pairStart: (args) => ipcRenderer.invoke('pair-start', args),
+  pairAnswer: (yes) => ipcRenderer.invoke('pair-answer', yes === true),
   pairCancel: () => ipcRenderer.invoke('pair-cancel'),
   onPair: (fn) => ipcRenderer.on('pair-event', (_e, ev) => fn(ev)),
   open: (url) => ipcRenderer.invoke('open', url),

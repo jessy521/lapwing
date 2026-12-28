@@ -68,6 +68,29 @@ resolved first); refusals count toward the automatic pause, and changes go to th
 Uploads into a folder: `file.offer` gains `dir` (needs write there; a clashing name becomes `name (2)`); without
 `dir` files go to `~/Downloads/Lapwing` as before.
 
+## Pairing by code
+
+A browser can get the computer's pairing link by typing 8 digits (why it's safe: `docs/SECURITY.md`). The server
+relays JSON messages (`msg`, at most 4 KB) in memory and doesn't look inside.
+
+1. Computer: `POST /api/pairing/offer` with `code: true` → also `code_room`, three digits (missing if none is free or the
+   server is older). The code shown is `code_room` + five digits made at the computer.
+2. Browser (signed in): `POST /api/pairing/codes {room, msg}` → `{id}`; then `POST /api/pairing/codes/{id} {msg}` and
+   `GET /api/pairing/codes/{id}?after=n` → `{msgs}` (long-poll, 25 s). 404: no such code; 403: the computer is on
+   another account; 410: tried 5 times; 429: too many tries.
+3. Computer (its device token): `GET /api/pairing/offer/{offer}/code?after=n` → `{msgs: [{conv, account, msg}]}` and
+   `POST /api/pairing/offer/{offer}/code/{conv} {msg}`.
+
+| `msg` | from | fields (binary is base64url) |
+|---|---|---|
+| `start` | browser | `sid` (16 random bytes), `y` (CPace share), `name` |
+| `answer` / `spent` | computer | `y`, `tag` = HMAC(HKDF(key, "pair code confirm"), "computer") / nothing |
+| `confirm` | browser | `tag`, the same with "browser" |
+| `link` / `refused` | computer | `box` = AES-GCM(HKDF(key, "pair code link"), the pairing link, aad "link") / nothing |
+
+CPace: password = the five digits, `CI` = `"lapwing pair code v1|" + room`, `ADa` = the name as sent, `ADb` empty; `key` is
+its 64-byte ISK (initiator/responder order, the browser starts).
+
 ## Pairing a browser with the phone
 
 A browser shows a QR; the phone scans it and asks its laptops to add the browser

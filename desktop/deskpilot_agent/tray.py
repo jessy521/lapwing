@@ -562,7 +562,7 @@ class PairWindow:
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
         try:
             self.proc = subprocess.Popen([*cli_command(), "pair", "--json"], stdout=subprocess.PIPE,
-                                         stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=env,
+                                         stderr=subprocess.DEVNULL, stdin=subprocess.PIPE, env=env,
                                          creationflags=CREATE_NO_WINDOW)
         except OSError as e:
             self.text.config(text=f"Couldn't start pairing: {e}")
@@ -592,8 +592,22 @@ class PairWindow:
             self.photo = tk.PhotoImage(data=base64.b64decode(png.split(",", 1)[1]))
             self.qr.config(image=self.photo, width=self.photo.width(), height=self.photo.height())
             self.copy.pack(pady=(0, 18))
-            self.text.config(text="Scan this code with your phone's camera, or copy the link and open it in the "
+            code = str(ev.get("code") or "")
+            typed = f"Sign in at lapwing.club, choose Pair a computer and type\n{code[:4]} {code[4:]}\n\nOr s" \
+                if code else "S"
+            self.text.config(text=f"{typed}can this code with your phone's camera, or copy the link and open it in the "
                                   "browser you want to use.\nIt works once and expires in 10 minutes.")
+        elif kind == "ask":
+            from tkinter import messagebox
+
+            self.show()
+            ok = messagebox.askyesno("Lapwing", f"Allow {ev.get('name')}, signed in as {ev.get('account')}, to use "
+                                     "this computer?\n\nIt typed the right pairing code.", default="no",
+                                     parent=self.win)
+            self.answer(ok)
+        elif kind == "code_spent":
+            self.text.config(text="The code was typed wrong too often, so it stopped working. Copy the link instead, "
+                                  "or close this and start again.")
         elif kind == "paired":
             self.qr.config(image="", text="✓", font=("Segoe UI", 64), fg="#16a34a")
             self.copy.pack_forget()
@@ -604,6 +618,15 @@ class PairWindow:
             self.copy.pack_forget()
             self.text.config(text=f"{ev.get('message') or 'Pairing failed.'}\nClose this and choose Pair a browser "
                                   "again.")
+
+    def answer(self, ok: bool) -> None:
+        if self.proc is None or self.proc.stdin is None:
+            return
+        try:
+            self.proc.stdin.write(b"yes\n" if ok else b"no\n")
+            self.proc.stdin.flush()
+        except OSError:
+            pass  # pairing ended meanwhile
 
     def copy_link(self) -> None:
         self.win.clipboard_clear()

@@ -405,7 +405,7 @@ def main() -> None:
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("setup", help="configure free LLM providers").set_defaults(fn=cmd_setup)
-    p = sub.add_parser("pair", help="show a link and QR code to pair a browser")
+    p = sub.add_parser("pair", help="show a code, a link and a QR code to pair a browser")
     p.add_argument("--server", help="backend URL (saved for next time)")
     p.add_argument("--json", action="store_true", help="machine-readable output (used by the Windows tray)")
     p.add_argument("--phone", action="store_true", help="pair the Lapwing phone app instead of a browser")

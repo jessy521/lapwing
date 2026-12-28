@@ -23,7 +23,7 @@ export function FirstRun({ onPair }: { onPair: () => void }) {
         </li>
         <li>
           <strong>Pair this browser</strong>
-          <p>Scan the code or paste its link. The computer then stays on your list.</p>
+          <p>Type the code here, then choose Allow on the computer. It then stays on your list.</p>
           <button className="primary" onClick={onPair}>
             <Icon name="qr" size={18} />
             Pair a computer

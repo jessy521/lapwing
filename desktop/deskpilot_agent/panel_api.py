@@ -312,11 +312,13 @@ def policy_app_key(args: dict) -> dict:
 
 
 def pair(args: dict, emit: Callable[[dict], None]) -> dict:
-    """Streams {"event": "qr", "url", "svg", "expires_at"} lines, then returns the paired phone or browser.
+    """Streams {"event": "qr", "url", "svg", "code", "expires_at"}, then returns the paired phone or browser.
+    When a browser typed the code: {"event": "ask", "name", "account"}, answered with a "yes" or "no" line on stdin.
+    {"event": "code_spent"}: the code was tried too often (the link still works).
     args: {kind: "phone" | "browser", preset: a preset name for a browser (default guest)}."""
     import segno
 
-    from . import policy
+    from . import paircode, policy
     from .pair import pair as do_pair
 
     s = Settings.load()
@@ -328,14 +330,26 @@ def pair(args: dict, emit: Callable[[dict], None]) -> dict:
             raise ValueError(f"unknown preset {name}")
         rules = policy.presets()[name]
 
+    code: str | None = None
+
+    def on_code(c: str | None) -> None:
+        nonlocal code
+        code = c
+        if c is None:
+            emit({"event": "code_spent"})
+
+    async def allow(name: str, account: str) -> bool:
+        emit({"event": "ask", "name": name, "account": account})
+        return await paircode.ask_on_stdin()
+
     def show(url: str, expires: float) -> None:
         # viewBox only (no width/height), so the panel scales the code to its box instead of cropping it (a browser
         # link is long: its code is bigger than a phone's). Low error correction: shown on a clean screen, so fewer,
         # bigger squares for a webcam to read; the standard 4-square quiet zone.
         svg = segno.make(url, error="l").svg_inline(scale=6, border=4, dark="#111", light="#fff", omitsize=True)
-        emit({"event": "qr", "url": url, "svg": svg, "expires_at": expires})
+        emit({"event": "qr", "url": url, "svg": svg, "code": code, "expires_at": expires})
 
-    phone = asyncio.run(do_pair(s, show, kind=kind, rules=rules))
+    phone = asyncio.run(do_pair(s, show, kind=kind, rules=rules, on_code=on_code, allow=allow))
     return {"event": "paired", "phone": phone.name, "phone_id": phone.id, "kind": phone.kind}
 
 
@@ -657,7 +671,10 @@ def main(argv: list[str] | None = None) -> int:
     cmd = argv[0] if argv else ""
     if cmd == "serve":
         return serve()
-    raw = sys.stdin.read() if not sys.stdin.isatty() else ""
+    if sys.stdin.isatty():
+        raw = ""
+    else:  # pairing keeps stdin open: the answer to "allow this browser?" comes on it later
+        raw = sys.stdin.readline() if cmd == "pair" else sys.stdin.read()
     try:
         args = json.loads(raw) if raw.strip() else {}
     except ValueError as e:

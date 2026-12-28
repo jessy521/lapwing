@@ -184,7 +184,7 @@ def test_the_first_browser_is_trusted_and_later_ones_start_as_guests(world):
 def test_the_command_line_pairs_a_browser_unless_asked_for_the_phone_app(world, monkeypatch, kind, preset):
     seen = {}
 
-    async def fake_pair(settings, show, *, kind, rules):
+    async def fake_pair(settings, show, *, kind, rules, **_):
         seen.update(kind=kind, preset=rules.preset if rules else None)
         return e2ee.Phone(id="x", name="Safari on iPhone", pub="", key="", added=0, kind=kind)
 

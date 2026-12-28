@@ -28,21 +28,24 @@ type API struct {
 	hub     *hub.Hub
 	pairing *pairing.Service
 	intros  *pairing.Requests // browsers waiting for computers their phone added them to
+	codes   *pairing.Codes    // computers showing a short pairing code
 	lk      livekit.Minter
 	// brute-force guards: wrong passwords per email and per IP; pairing offers/claims per IP
 	loginFails *ratelimit.Keyed
 	pairFails  *ratelimit.Keyed
 	offers     *ratelimit.Keyed
 	guestFails *ratelimit.Keyed // wrong invite tokens per IP
+	codeTries  *ratelimit.Keyed // pairing codes typed, per user and IP
 }
 
 func New(cfg config.Config, a *auth.Auth, s *store.Store, h *hub.Hub, p *pairing.Service) *API {
-	return &API{cfg: cfg, auth: a, store: s, hub: h, pairing: p, intros: pairing.NewRequests(),
+	return &API{cfg: cfg, auth: a, store: s, hub: h, pairing: p, intros: pairing.NewRequests(), codes: pairing.NewCodes(),
 		lk:         livekit.Minter{URL: cfg.LiveKitURL, APIKey: cfg.LiveKitAPIKey, Secret: cfg.LiveKitSecret},
 		loginFails: &ratelimit.Keyed{Max: 10, Window: 15 * time.Minute},
 		pairFails:  &ratelimit.Keyed{Max: 10, Window: 10 * time.Minute},
 		offers:     &ratelimit.Keyed{Max: 30, Window: 10 * time.Minute},
 		guestFails: &ratelimit.Keyed{Max: 20, Window: 10 * time.Minute},
+		codeTries:  &ratelimit.Keyed{Max: 15, Window: 10 * time.Minute},
 	}
 }
 
@@ -70,6 +73,9 @@ func (api *API) Routes() http.Handler {
 	mux.Handle("POST /api/pairing/claim", user(http.HandlerFunc(api.pairClaim)))
 	mux.Handle("POST /api/pairing/requests", user(http.HandlerFunc(api.createIntro)))
 	mux.Handle("GET /api/pairing/requests/{id}", user(http.HandlerFunc(api.waitIntro)))
+	mux.Handle("POST /api/pairing/codes", user(http.HandlerFunc(api.startCode)))
+	mux.Handle("POST /api/pairing/codes/{conv}", user(http.HandlerFunc(api.sayCode)))
+	mux.Handle("GET /api/pairing/codes/{conv}", user(http.HandlerFunc(api.waitCode)))
 	mux.Handle("GET /api/devices", user(http.HandlerFunc(api.listDevices)))
 	mux.Handle("PATCH /api/devices/{id}", user(http.HandlerFunc(api.renameDevice)))
 	mux.Handle("DELETE /api/devices/{id}", user(http.HandlerFunc(api.revokeDevice)))
@@ -79,6 +85,8 @@ func (api *API) Routes() http.Handler {
 	// Laptop (no account on the laptop: it is bound to the account of the phone that scans its QR)
 	mux.HandleFunc("POST /api/pairing/offer", api.pairOffer)
 	mux.HandleFunc("GET /api/pairing/offer/{id}", api.pairPoll)
+	mux.HandleFunc("GET /api/pairing/offer/{id}/code", api.codeInbox)
+	mux.HandleFunc("POST /api/pairing/offer/{id}/code/{conv}", api.replyCode)
 	mux.HandleFunc("POST /api/pairing/requests/{id}/answer", api.answerIntro)
 	mux.HandleFunc("POST /api/device/livekit/token", api.deviceLiveKitToken)
 	mux.HandleFunc("GET /ws/device", api.deviceWS)
@@ -244,7 +252,17 @@ func (api *API) pairOffer(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	writeJSON(w, 200, map[string]any{"offer_id": id, "expires_at": exp})
+	out := map[string]any{"offer_id": id, "expires_at": exp}
+	if req.Code { // the first digits of a code that can be typed instead of opening the link
+		owner := ""
+		if existing != nil {
+			owner = existing.UserID
+		}
+		if room := api.codes.Open(id, owner, exp); room != "" {
+			out["code_room"] = room
+		}
+	}
+	writeJSON(w, 200, out)
 }
 
 func (api *API) pairClaim(w http.ResponseWriter, r *http.Request) {
@@ -270,6 +288,7 @@ func (api *API) pairClaim(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeErr(w, 500, "pairing failed")
 	default:
+		api.codes.Close(req.OfferID)
 		writeJSON(w, 200, map[string]any{"device_id": dev.ID, "name": dev.Name, "os": dev.OS})
 	}
 }

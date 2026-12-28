@@ -7,7 +7,7 @@ You're exposing remote shell plus screen access to a laptop, so treat this as cr
 | Threat | Mitigation |
 |---|---|
 | Stolen phone session | Short-lived JWT (12 h); device list allows instant revoke; biometric unlock in app (v1) |
-| Rogue desktop pairing | 6-digit code, 5-min TTL, single use, rate-limited; created only by an authenticated phone |
+| Guessing or intercepting a pairing code | 8 digits for 10 min, single use; a password-authenticated exchange gives one guess per try, 5 tries per code, rate-limited; the person at the computer must allow the browser (below) |
 | Device token leak | Stored in macOS Keychain (via `keyring`); only a SHA-256 hash is stored server-side |
 | Backend / LiveKit / cloud provider reading or injecting traffic | End-to-end encryption (below): chat, commands, approvals, live video and take-over input are encrypted between phone and Mac; once on, the Mac refuses unencrypted commands |
 | Destructive agent actions | Each tool declares `risk`: `low` auto-runs, `medium`/`high` require phone approval; deny on timeout; command denylist (`rm -rf /`, `sudo`, `mkfs`, `dd`, …) |
@@ -126,6 +126,25 @@ Whoever controls the server could serve a page that misuses that browser's keys.
 by that browser's permission rules on the computer, and it can't touch phones or other browsers. The phone
 app doesn't have this weakness (its code is installed, not fetched). Give a browser only the access you
 need, and remove browsers you no longer use (Devices → Remove).
+
+#### Pairing by code
+
+The same panel also shows an 8-digit code to type in the browser, for when a link is awkward to carry over
+(`desktop/deskpilot_agent/paircode.py`, `web/src/pairCode.ts`).
+
+- The server picks the first three digits, a "room" that leads the browser to the computer. The computer makes the
+  other five and never sends them; neither does the browser.
+- The two run **CPace** (CPACE-X25519-SHA512, `draft-irtf-cfrg-cpace-14`, checked against its test vectors) over the
+  five digits, relayed by the server. The result is a strong key both have only if the digits matched. Watching the
+  exchange gives nothing to try offline, and someone in the middle, **the server included**, gets one guess per
+  exchange.
+- The computer answers at most 5 tries per code, counted before it answers: a 1 in 20,000 chance for a server that
+  spends them all. The server also limits tries per account and IP address, and lets only the computer's own
+  account try once it has one.
+- A browser that proved it knows the code is named at the computer with the account it's signed in with, and gets in
+  only after **Allow**. A closed window or no answer is a no, and a refusal ends the pairing. The browser's name is its
+  own claim and the account is the server's.
+- Then the computer sends the ordinary pairing link, encrypted with the exchanged key, and pairing goes on as above.
 
 #### Added by the phone
 
