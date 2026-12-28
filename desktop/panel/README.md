@@ -5,7 +5,7 @@ A desktop window for everything on this computer's side of Lapwing:
 - **Overview**: is the agent running and connected, main model, paired devices, last action
 - **Models & keys**: add or replace API keys (saved in the system keychain, never shown again), choose the
   main model (the first one with a key; the rest are fallbacks), test a key, add Claude / Gemini / Groq / …
-- **Devices**: paired browsers, remove one, pair a new one with a link or QR code (`--page=pair` opens it)
+- **Devices**: paired browsers, remove one, pair a new one with an 8-digit code, a link or a QR code (`--page=pair` opens it)
 - **Activity**: every action the agent took (the audit log) and the agent's log
 - **MCP servers**: add, check and remove servers whose tools the agent can use
 - **Settings**: steps per task, approval timeout, live-screen quality, take-over, private mode

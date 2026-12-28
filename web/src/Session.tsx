@@ -923,7 +923,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
               <h2>Not paired</h2>
               <p>{note || 'On the computer, open Lapwing → Devices → Pair a browser…, then scan the code it shows.'}</p>
               <button className="primary" onClick={() => setPairing(true)}>
-                Scan pairing code
+                Pair this browser
               </button>
             </div>
           )}

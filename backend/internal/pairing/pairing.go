@@ -41,6 +41,7 @@ type OfferRequest struct {
 	DeviceTokenHash string `json:"device_token_hash"` // sha256 hex of the laptop's future device token
 	Name            string `json:"name"`
 	OS              string `json:"os"`
+	Code            bool   `json:"code"` // also wants a short code to type (codes.go)
 }
 
 // Offer starts pairing. `existing` is set when an already-paired laptop is adding another phone.
@@ -131,6 +132,12 @@ func (p *Service) Poll(ctx context.Context, offerID, deviceToken string, wait ti
 		case <-time.After(700 * time.Millisecond):
 		}
 	}
+}
+
+// Owns reports whether deviceToken is that of the computer that made this offer.
+func (p *Service) Owns(ctx context.Context, offerID, deviceToken string) bool {
+	o, err := p.store.GetOffer(ctx, offerID)
+	return err == nil && p.ownsOffer(ctx, o, deviceToken)
 }
 
 func (p *Service) ownsOffer(ctx context.Context, o store.Offer, deviceToken string) bool {

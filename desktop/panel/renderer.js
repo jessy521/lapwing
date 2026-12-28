@@ -724,23 +724,52 @@ async function startPairing(preset, first) {
   refreshDot();
 }
 
+const cancelPairing = () => { window.lapwing.pairCancel(); $('#modal').classList.add('hidden'); };
+
 window.lapwing.onPair((ev) => {
-  if (ev.event !== 'qr') return;
+  if (ev.event === 'qr') showPairing(ev);
+  else if (ev.event === 'ask') askToPair(ev);
+  else if (ev.event === 'code_spent') {
+    const box = $('#sheet .pair-code');
+    if (box) box.replaceChildren(el('p', { text: 'That code was typed wrong too often, so it stopped working. Use the link, or cancel and start again.' }));
+  }
+});
+
+// the short code first (quickest between two computers); the link and QR code do the same without typing
+function showPairing(ev) {
+  const mins = Math.max(1, Math.round((ev.expires_at * 1000 - Date.now()) / 60000));
   const qr = el('div', { class: 'qr' });
   qr.innerHTML = ev.svg; // SVG made by our own bridge (segno), not by the agent or a web page
-  const mins = Math.max(1, Math.round((ev.expires_at * 1000 - Date.now()) / 60000));
-  const cancel = btn('Cancel', () => { window.lapwing.pairCancel(); $('#modal').classList.add('hidden'); });
-  const link = el('input', { type: 'text', value: ev.url, readonly: true });
+  const link = el('input', { type: 'text', value: ev.url, readonly: true, 'aria-label': 'Pairing link' });
   const copy = btn('Copy link', async (e) => {
     try { await navigator.clipboard.writeText(ev.url); e.target.textContent = 'Copied'; } catch { link.select(); }
-  }, 'default');
-  $('#sheet').replaceChildren(el('h2', { text: 'Pair a browser' }),
+  }, ev.code ? '' : 'default');
+  const other = [
     el('p', { text: 'On a phone or tablet: scan this code with the camera and sign in. If Lapwing is on your Home Screen, open it there and tap Pair a computer to scan.' }),
     qr,
-    el('p', { text: 'On another computer: send yourself this link, open it in Chrome, Edge, Firefox or Safari, and sign in.' }), link,
-    el('p', { class: 'muted', text: `Works once, for about ${mins} min. Anyone with this link and your Lapwing sign-in could pair, so keep it to yourself.` }),
-    el('div', { class: 'actions' }, cancel, copy));
-});
+    el('p', { text: 'Or open this link in the browser you want to use, and sign in.' }), link,
+    el('p', { class: 'muted', text: 'Anyone with this link and a Lapwing sign-in could pair, so keep it to yourself.' }),
+  ];
+  const code = ev.code && el('div', { class: 'pair-code' },
+    el('p', { text: 'In the browser you want to use, sign in at lapwing.club, choose Pair a computer and type this code:' }),
+    el('div', { class: 'code', text: `${ev.code.slice(0, 4)} ${ev.code.slice(4)}` }),
+    el('p', { class: 'muted', text: `Works once, for about ${mins} min. You\u2019ll be asked here before the browser gets in.` }));
+  $('#sheet').replaceChildren(el('h2', { text: 'Pair a browser' }),
+    ...(code ? [code, el('details', {}, el('summary', { text: 'Scan or use a link instead' }), ...other)] : other),
+    el('div', { class: 'actions' }, btn('Cancel', cancelPairing), copy));
+}
+
+function askToPair(ev) {
+  const answer = (yes) => {
+    window.lapwing.pairAnswer(yes);
+    $('#sheet').replaceChildren(el('h2', { text: 'Pair a browser' }), el('p', { text: yes ? 'Pairing\u2026' : 'Refusing\u2026' }),
+      el('div', { class: 'actions' }, btn('Cancel', cancelPairing)));
+  };
+  $('#sheet').replaceChildren(el('h2', { text: `Allow ${ev.name}?` }),
+    el('p', { text: `It typed the right code and is signed in as ${ev.account}. It will get the access you chose to this computer.` }),
+    el('p', { class: 'muted', text: 'Allow it only if this is you, or someone you\u2019re helping right now.' }),
+    el('div', { class: 'actions' }, btn('Don\u2019t allow', () => answer(false)), btn('Allow', () => answer(true), 'default')));
+}
 
 // ---------------- navigation ----------------
 

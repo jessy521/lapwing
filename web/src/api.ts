@@ -119,6 +119,15 @@ export const claimPairing = (offerId: string, claimToken: string, client: { pub:
     phone: client,
   })
 
+/** The server's relay between this browser and the computer whose code was typed (see pairCode.ts). */
+export const pairingCode = {
+  start: (room: string, msg: object) => call<{ id: string }>('POST', '/api/pairing/codes', { room, msg }),
+  say: (id: string, msg: object) => call<unknown>('POST', `/api/pairing/codes/${encodeURIComponent(id)}`, { msg }),
+  /** The computer's messages after the first `after`; an empty list after about 25 s without one. */
+  wait: (id: string, after: number) =>
+    call<{ msgs: unknown[] }>('GET', `/api/pairing/codes/${encodeURIComponent(id)}?after=${after}`),
+}
+
 /** One computer's answer to this browser's "pair with my phone" code (relayed as-is by the server). */
 export interface IntroAnswer {
   device_id: string

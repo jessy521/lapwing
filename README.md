@@ -25,7 +25,7 @@ You stay in control: you decide which folders and apps each browser can reach, a
 
 1. Download Lapwing for your computer from [lapwing.club](https://lapwing.club/#download): Macs with Apple silicon (macOS 13 or later), or 64-bit Windows 10 and 11. The installers aren't signed yet, so the first launch shows a warning.
 2. On your phone or any other computer, open [lapwing.club/app](https://lapwing.club/app) and create an account. On a phone, you can [add it to your Home Screen](https://lapwing.club/iphone/).
-3. On the computer, open the Lapwing panel and choose **Devices → Pair a browser…**. Scan the code or open the link in that browser. You do this once per browser.
+3. On the computer, open the Lapwing panel and choose **Devices → Pair a browser…**. In that browser, choose **Pair a computer**, type the 8 digits shown and click **Allow** on the computer (or scan the QR code, or open the link). You do this once per browser.
 4. [Add a model](https://lapwing.club/keys/) in the panel if you want the AI agent.
 
 To run everything from source, see [Local development](#local-development).

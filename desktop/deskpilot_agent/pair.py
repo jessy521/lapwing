@@ -1,14 +1,15 @@
 """Pair this laptop with a phone or a browser via a QR code or link (see e2ee.py for why this is safe
 against the backend).
 
-  lapwing pair           → shows a link (and its QR code) in the terminal; open it in the browser to pair
+  lapwing pair           → shows a code to type at lapwing.club, and a link (with its QR code) to open instead
   lapwing pair --json    → the same as JSON lines, for the Windows tray's own window
   lapwing pair --phone   → a code for the Lapwing phone app instead
 
 Used for the first phone (which also puts this laptop on that phone's account) and for adding more phones.
 A browser offer (kind="browser") gives a https link to the web app instead of a lapwing:// one, with the
 secret and the laptop's key in the fragment (never sent to the server). Browsers are added next to phones;
-the rules chosen at the computer are in force before the browser can connect.
+the rules chosen at the computer are in force before the browser can connect. A browser can also get that link
+by typing a short code (paircode.py).
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from urllib.parse import quote, urlencode
 
 import httpx
 
-from . import e2ee
+from . import e2ee, paircode
 from .config import Settings, device_token, set_secret
 
 log = logging.getLogger(__name__)
@@ -62,9 +63,15 @@ def pairing_link(kind: str, server: str, offer_id: str, claim_token: str, secret
 
 
 async def pair(settings: Settings, on_qr: Callable[[str, float], None],
-               http: httpx.AsyncClient | None = None, *, kind: str = "phone", rules=None) -> e2ee.Phone:
+               http: httpx.AsyncClient | None = None, *, kind: str = "phone", rules=None,
+               on_code: Callable[[str | None], None] | None = None,
+               allow: paircode.Allow | None = None) -> e2ee.Phone:
     """Show a QR (via on_qr(url, expires_at)) and wait until a phone or browser claims it. Returns the new
-    client. `rules` (a policy.Policy) are set for it as soon as it's paired."""
+    client. `rules` (a policy.Policy) are set for it as soon as it's paired.
+
+    With `on_code` and `allow`, a browser can also type a code: on_code(code) comes before on_qr (not at all if the
+    server has none to give), on_code(None) when it was tried too often, and allow(browser, account) asks the
+    person here before that browser gets in."""
     if kind not in ("phone", "browser"):
         raise ValueError(f"unknown kind {kind!r}")
     identity = e2ee.load_identity()
@@ -77,6 +84,9 @@ async def pair(settings: Settings, on_qr: Callable[[str, float], None],
     server = settings.server_url.rstrip("/")
 
     body = {"token_hash": _sha(claim_token), "name": name, "os": platform.system().lower()}
+    by_code = kind == "browser" and on_code is not None and allow is not None
+    if by_code:
+        body["code"] = True
     headers = {}
     if new_token:
         body["device_token_hash"] = _sha(new_token)
@@ -85,6 +95,7 @@ async def pair(settings: Settings, on_qr: Callable[[str, float], None],
 
     own = http is None
     http = http or httpx.AsyncClient(timeout=40)
+    typed: asyncio.Task | None = None
     try:
         r = await http.post(f"{server}/api/pairing/offer", json=body, headers=headers)
         if r.status_code != 200:
@@ -94,20 +105,39 @@ async def pair(settings: Settings, on_qr: Callable[[str, float], None],
         # Everything the phone needs. The secret (x) and laptop key (k) never go to the backend.
         url = pairing_link(kind, server, offer_id, claim_token, secret, laptop_pub, name)
         expires = time.time() + 600
+        poll_token = new_token or existing
+        offer_url = f"{server}/api/pairing/offer/{offer_id}"
+        room = str(offer.get("code_room") or "")
+        if by_code and room:
+            digits = paircode.new_secret()
+            on_code(room + digits)
+            typed = asyncio.create_task(paircode.serve(http, offer_url, poll_token, room, digits, url, allow,
+                                                       lambda: on_code(None)))
         on_qr(url, expires)
 
-        poll_token = new_token or existing
         while time.time() < expires:
-            r = await http.get(f"{server}/api/pairing/offer/{offer_id}",
-                               headers={"Authorization": f"Bearer {poll_token}"})
+            poll = asyncio.create_task(http.get(offer_url, headers={"Authorization": f"Bearer {poll_token}"}))
+            try:
+                if typed is not None:
+                    await asyncio.wait({poll, typed}, return_when=asyncio.FIRST_COMPLETED)
+                    if typed.done():
+                        done, typed = typed, None
+                        done.result()  # raises if the browser was refused here
+                r = await poll
+            finally:
+                poll.cancel()
             if r.status_code == 404:
                 raise PairingError("the pairing code expired; run pairing again")
             r.raise_for_status()
             res = r.json()
             if res.get("status") == "claimed":
                 return _finish(settings, identity, laptop_pub, secret, offer_id, res, new_token, kind, rules)
-        raise PairingError("nobody scanned the code in time; run pairing again")
+        raise PairingError("nobody used the code in time; run pairing again")
+    except paircode.Refused as e:
+        raise PairingError(f"you didn't allow {e}, so nothing was paired") from e
     finally:
+        if typed is not None:
+            typed.cancel()
         if own:
             await http.aclose()
 
@@ -250,9 +280,26 @@ def run_cli(settings: Settings, as_json: bool = False, kind: str = "browser") ->
 
     rules = policy.presets()[first_preset()] if kind == "browser" else None
 
+    code: str | None = None
+
+    def on_code(c: str | None) -> None:
+        nonlocal code
+        code = c
+        if c is None:
+            print(json.dumps({"event": "code_spent"}) if as_json else
+                  "\nThe code was typed wrong too often, so it no longer works. Use the link, or run this again.",
+                  flush=True)
+
+    async def allow(name: str, account: str) -> bool:
+        if as_json:
+            print(json.dumps({"event": "ask", "name": name, "account": account}), flush=True)
+        else:
+            print(f"\nAllow {name}, signed in as {account}, to use this computer? [y/N] ", end="", flush=True)
+        return await paircode.ask_on_stdin()
+
     def show(url: str, expires: float) -> None:
         if as_json:
-            print(json.dumps({"event": "qr", "url": url, "expires_at": expires}), flush=True)
+            print(json.dumps({"event": "qr", "url": url, "code": code, "expires_at": expires}), flush=True)
             return
         try:
             import segno
@@ -261,6 +308,9 @@ def run_cli(settings: Settings, as_json: bool = False, kind: str = "browser") ->
         except ImportError:
             pass
         if kind == "browser":
+            if code:
+                print(f"\nOn the other computer, sign in at {settings.server_url.rstrip('/')}/app, choose Pair a "
+                      f"computer and type this code:\n\n    {code[:4]} {code[4:]}\n\nOr use the link instead.")
             print("\nOpen this link in the browser you want to use, or scan the code with your phone's camera. "
                   f"It works once and expires in 10 minutes:\n{url}\n", flush=True)
         else:
@@ -268,7 +318,7 @@ def run_cli(settings: Settings, as_json: bool = False, kind: str = "browser") ->
             print(f"No camera? Paste this link in the app instead:\n{url}\n", flush=True)
 
     try:
-        phone = asyncio.run(pair(settings, show, kind=kind, rules=rules))
+        phone = asyncio.run(pair(settings, show, kind=kind, rules=rules, on_code=on_code, allow=allow))
     except (PairingError, httpx.HTTPError) as e:
         if as_json:
             print(json.dumps({"event": "error", "message": str(e)}), flush=True)

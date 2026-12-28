@@ -62,7 +62,7 @@ export function Steps() {
           </div>
           <h3 className={styles.name}>Pair, and it’s on your list</h3>
           <p className={styles.text}>
-            Scan the code your computer shows, or open its link. You do it once per browser, so nobody gets in with
+            Type or scan the code your computer shows. You do it once per browser, so nobody gets in with
             only your password.
           </p>
         </li>

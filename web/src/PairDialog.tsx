@@ -1,18 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePhone } from './device'
 import { Dialog } from './Dialog'
-import { parsePairing, scannedPairing } from './pair'
+import { parsePairing, pairWith, scannedPairing } from './pair'
+import { CODE_LENGTH, codeDigits, linkForCode, showCode } from './pairCode'
 
 type Detector = new (o: object) => { detect(v: HTMLVideoElement): Promise<{ rawValue: string }[]> }
 
-/** Pair this browser with a computer: paste the link from its Lapwing panel, or scan its code with this device's
- * camera. */
+/** Pair this browser with a computer: type the short code its Lapwing panel shows, or use that panel's link or QR
+ * code. */
 export function PairDialog({ onClose }: { onClose: () => void }) {
   const [pasted, setPasted] = useState('')
   const [error, setError] = useState('')
   const [camera, setCamera] = useState(false)
+  // typing a code: checking it, then waiting for someone at the computer to allow this browser
+  const [step, setStep] = useState<'type' | 'checking' | 'asking' | 'done'>('type')
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [paired, setPaired] = useState('')
+  const closed = useRef(false)
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = true
+    }
+  }, [])
   const phone = usePhone()
   const canScan = !!navigator.mediaDevices?.getUserMedia
+
+  async function submitCode() {
+    setCodeError('')
+    setStep('checking')
+    try {
+      const link = await linkForCode(code, () => !closed.current && setStep('asking'), () => closed.current)
+      if (!link) return
+      const { name } = await pairWith(link)
+      setPaired(name)
+      setStep('done')
+    } catch (e) {
+      setCodeError((e as Error).message)
+      setStep('type')
+    }
+  }
 
   function submit() {
     const raw = pasted.trim()
@@ -25,6 +53,37 @@ export function PairDialog({ onClose }: { onClose: () => void }) {
     location.reload()
   }
 
+  // the list reads this browser's keys when the page loads
+  const openComputers = () => {
+    history.replaceState(null, '', '/app/')
+    location.reload()
+  }
+
+  if (step === 'done') {
+    return (
+      <Dialog title={`${paired} is paired`} onClose={openComputers}>
+        <p className="muted">This browser can now reach it, end-to-end encrypted, with the access chosen on the computer.</p>
+        <div className="actions">
+          <button className="primary" onClick={openComputers}>
+            Open my computers
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
+  if (step === 'asking') {
+    return (
+      <Dialog title="Now allow it on the computer" onClose={onClose}>
+        <p className="muted" role="status">
+          The code is right. Lapwing on the computer is asking whether to let this browser in: choose <strong>Allow</strong> there.
+        </p>
+        <div className="actions">
+          <button onClick={onClose}>Cancel</button>
+        </div>
+      </Dialog>
+    )
+  }
+
   return (
     <Dialog title="Pair a computer" onClose={onClose}>
       <ol className="steps">
@@ -32,11 +91,42 @@ export function PairDialog({ onClose }: { onClose: () => void }) {
           On the computer, open <strong>Lapwing</strong> → <strong>Devices</strong> → <strong>Pair a browser…</strong> and choose
           what this browser may do.
         </li>
-        <li>{phone ? 'Scan the code it shows, or paste its link.' : "Paste the link it shows, or scan its code with this computer's camera."}</li>
+        <li>Type the 8 digits it shows.</li>
       </ol>
+      <form
+        className="paste code-entry"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (code.length === CODE_LENGTH && step === 'type') void submitCode()
+        }}
+      >
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label="Pairing code"
+          aria-describedby={codeError ? 'code-error' : undefined}
+          placeholder="0000 0000"
+          value={showCode(code)}
+          readOnly={step === 'checking'}
+          onChange={(e) => {
+            setCode(codeDigits(e.target.value))
+            setCodeError('')
+          }}
+        />
+        <button className="primary" disabled={code.length < CODE_LENGTH || step === 'checking'}>
+          {step === 'checking' ? 'Checking…' : 'Pair'}
+        </button>
+      </form>
+      {codeError && (
+        <p className="error small" id="code-error" role="alert">
+          {codeError}
+        </p>
+      )}
+      <p className="or">No digits there? {phone ? 'Scan its QR code or use its link.' : 'Use its link.'}</p>
       {phone && canScan && !camera && (
-        <button className="primary" onClick={() => setCamera(true)}>
-          Scan the code
+        <button onClick={() => setCamera(true)}>
+          Scan the QR code
         </button>
       )}
       {phone && camera && <Scanner />}
@@ -57,8 +147,8 @@ export function PairDialog({ onClose }: { onClose: () => void }) {
             setError('')
           }}
         />
-        <button className={phone ? '' : 'primary'} disabled={!pasted.trim()}>
-          Pair
+        <button disabled={!pasted.trim()}>
+          Use link
         </button>
       </form>
       {error && <p className="error small">{error}</p>}
@@ -67,7 +157,7 @@ export function PairDialog({ onClose }: { onClose: () => void }) {
       ) : (
         canScan && (
           <button className="link" onClick={() => setCamera(true)}>
-            Scan the code with the camera instead
+            Scan its QR code with the camera instead
           </button>
         )
       )}
