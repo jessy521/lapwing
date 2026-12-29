@@ -1,0 +1,26 @@
+name: Retry jobs GitHub never started
+
+# When GitHub has no Mac free it gives up on a queued job after 15 minutes and marks the run failed, without
+# running a test. This starts such a job again, up to 3 times. A run with a real failure is left alone.
+on:
+  workflow_run:
+    workflows: ["Laptop agent"]
+    types: [completed]
+
+permissions:
+  actions: write # to re-run; no code is checked out here
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          unstarted=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" --jq \
+            '[.jobs[] | select(.conclusion != "success") | .steps | length] | length > 0 and all(. == 0)')
+          echo "Only jobs that never started: $unstarted"
+          if [ "$unstarted" = true ]; then gh run rerun "$RUN" --failed; fi

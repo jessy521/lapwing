@@ -1,7 +1,7 @@
 name: Laptop agent
 
 # Branches are tested through their pull request. Testing every push as well ran each commit twice,
-# and GitHub often had no Mac free for the second run: it gives up after 15 minutes and marks it failed.
+# and GitHub is often short of Macs (see retry-unstarted.yml).
 on:
   push:
     branches: [main]
