@@ -106,7 +106,7 @@ export async function pairWith(link: PairingLink): Promise<{ deviceId: string; n
   const res = await claimPairing(link.offerId, link.claimToken, { pub: b64e(me.pub), name: browserName(), mac: b64e(mac) })
   const shared = await x25519Shared(me.priv, link.laptopPub)
   const key = await pairKey(shared, link.secret, link.offerId, link.laptopPub, me.pub)
-  await saveComputer(res.device_id, { keys: await channelKeys(key), name: res.name || link.laptopName })
+  await saveComputer(res.device_id, { keys: await channelKeys(key), name: res.name || link.laptopName, clientId: me.id })
   key.fill(0)
   return { deviceId: res.device_id, name: res.name || link.laptopName }
 }
@@ -139,7 +139,7 @@ export async function acceptIntro(answer: IntroAnswer, requestId: string, secret
   const shared = await x25519Shared(me.priv, laptopPub)
   const key = await pairKey(shared, secret, requestId, laptopPub, me.pub)
   const name = answer.name || 'Computer'
-  await saveComputer(answer.device_id, { keys: await channelKeys(key), name })
+  await saveComputer(answer.device_id, { keys: await channelKeys(key), name, clientId: me.id })
   key.fill(0)
   return name
 }

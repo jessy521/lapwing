@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 from deskpilot_agent.agent import llm
 from deskpilot_agent.agent.loop import Agent
 from deskpilot_agent.approvals import ApprovalBroker
@@ -128,3 +130,26 @@ def test_presets_for_the_desktop_app():
     assert {n for n, _ in names} == {"claude", "gemini", "groq", "openrouter", "ollama"}
     assert all(p.supports_vision and p.needs_key for p in llm.PROVIDER_PRESETS if p.name == "claude")
     assert all(not llm.provider_params(p.model).get("temperature") for p in llm.PROVIDER_PRESETS if p.name == "claude")
+
+
+async def test_without_any_key_the_agent_still_runs_and_chat_says_what_to_do(monkeypatch):
+    monkeypatch.setattr(llm, "get_secret", lambda n: None)
+    s = Settings(providers=[llm.CLAUDE])  # only a cloud model, and no key for it
+    assert llm.router_or_none(s) is None
+    sent = []
+
+    async def send(kind, body, *a, **k):
+        sent.append((kind, body))
+
+    agent = Agent(s, None, default_registry(s), send, ApprovalBroker(send, timeout_s=5))
+    agent.start("hello", None)
+    await agent._task
+    errors = [b["message"] for k, b in sent if k == "error"]
+    assert len(errors) == 1 and errors[0].startswith("No AI model is set up on this computer yet.")
+    assert sent[-1] == ("agent.status", {"state": "idle"})
+
+
+def test_other_router_errors_are_not_hidden(monkeypatch):
+    monkeypatch.setattr(llm, "build_router", lambda s: (_ for _ in ()).throw(RuntimeError("broken")))
+    with pytest.raises(RuntimeError, match="broken"):
+        llm.router_or_none(Settings())

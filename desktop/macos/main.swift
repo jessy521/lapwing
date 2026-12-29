@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let chargingItem = NSMenuItem(title: "Stay reachable while charging", action: #selector(toggleCharging),
                                           keyEquivalent: "")
     private let charging = ChargingAwake()
+    private var keychainRefused = false  // the agent stopped because a keychain prompt was refused
     private var agentHandlesSleep = false  // the agent said "sleep signals ready"
     private var rootPort: io_connect_t = 0
     private var powerPort: IONotificationPortRef?
@@ -294,6 +295,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 shownModelsOnce = true
                 launchPanel(page: "models")
             }
+        } else if line.contains("KeychainDenied") || line.contains("KeyringLocked") {
+            keychainRefused = true
         } else if line.contains("sleep signals ready") {
             agentHandlesSleep = true
         } else if let r = line.range(of: "paired phones: ") {
@@ -323,6 +326,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if line.contains("ws_client: connected to") {
             connected = true
             restartDelay = 2
+            keychainRefused = false
             state = "Connected"
         } else if line.contains("connection lost") || line.contains("reconnecting in") {
             connected = false
@@ -359,6 +363,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSApp.terminate(nil)
             return
         }
+        if keychainRefused && !paused {  // starting again would only put the same prompt back up, over and over
+            keychainRefused = false
+            paused = true
+            state = "Needs your keychain — choose Resume agent, then Always Allow"
+            return
+        }
+        keychainRefused = false
         if paused {
             state = "Paused"
             return

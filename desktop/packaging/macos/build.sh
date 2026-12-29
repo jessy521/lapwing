@@ -63,7 +63,15 @@ PLIST
 SIGN_ID="${DP_SIGN_ID:-$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development/{print $2; exit}')}"
 SIGN_ID="${SIGN_ID:--}"
 codesign --force --deep --sign "$SIGN_ID" "$PANEL"
+# The agent's own files: --deep skips programs in Resources, which leaves them ad-hoc signed. The agent is what
+# reads the keychain, and "Always Allow" holds for a signed program across updates, for an ad-hoc one only until
+# the next build.
+AGENT="$APP/Contents/Resources/agent"
+find "$AGENT" -type f ! -path "$AGENT/lapwing" -print0 | xargs -0 file --no-pad --separator '|' | grep 'Mach-O' | grep -v '(for architecture' \
+  | cut -d'|' -f1 | tr '\n' '\0' | xargs -0 codesign --force --sign "$SIGN_ID" 2>/dev/null
+codesign --force --sign "$SIGN_ID" --identifier com.jessy521.deskpilot.agent "$AGENT/lapwing"
 codesign --force --deep --sign "$SIGN_ID" "$APP"
+codesign --verify --strict "$AGENT/lapwing"
 codesign --verify --deep --strict "$APP"
 echo "signed with: $SIGN_ID"
 

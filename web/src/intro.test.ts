@@ -16,11 +16,11 @@ async function fixedKey(seed: Uint8Array) {
   return { priv, pub: await rawPub(pub) }
 }
 
-const saved: Record<string, { name: string }> = {}
-let me: { priv: CryptoKey; pub: Uint8Array }
+const saved: Record<string, { name: string; clientId?: string }> = {}
+let me: { priv: CryptoKey; pub: Uint8Array; id: string }
 vi.mock('./store', () => ({
   identity: async () => me,
-  saveComputer: async (id: string, c: { name: string }) => {
+  saveComputer: async (id: string, c: { name: string; clientId?: string }) => {
     saved[id] = c
   },
 }))
@@ -28,7 +28,7 @@ vi.mock('./store', () => ({
 const { acceptIntro, introLink } = await import('./pair')
 
 beforeEach(async () => {
-  me = await fixedKey(range(101, 133))
+  me = { ...(await fixedKey(range(101, 133))), id: 'this-browser' }
   for (const k of Object.keys(saved)) delete saved[k]
 })
 
@@ -48,6 +48,7 @@ describe('pairing with the phone', () => {
       REQUEST, SECRET)
     expect(name).toBe('MacBook Pro')
     expect(saved['dev-1'].name).toBe('MacBook Pro')
+    expect(saved['dev-1'].clientId).toBe('this-browser') // what the computer knows this browser by
   })
 
   it('ignores one whose proof doesn’t (a key swapped on the way)', async () => {

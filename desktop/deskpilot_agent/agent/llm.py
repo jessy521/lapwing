@@ -76,6 +76,10 @@ def vision_providers(settings: Settings) -> list[ProviderConfig]:
             if p.supports_vision and (not p.needs_key or get_secret(f"llm_key:{p.name}"))]
 
 
+class NoModel(RuntimeError):
+    """None of the configured models can be used (no keys yet)."""
+
+
 def build_router(settings: Settings) -> Router:
     providers = _providers(settings)
     model_list = []
@@ -98,7 +102,7 @@ def build_router(settings: Settings) -> Router:
                                "model_info": {"id": f"{p.name}-vision"}})
 
     if not model_list:
-        raise RuntimeError("No usable LLM provider. Run `lapwing setup` first.")
+        raise NoModel("No usable LLM provider. Run `lapwing setup` first.")
 
     from litellm import Router
 
@@ -116,9 +120,20 @@ def has_image(messages: list[dict]) -> bool:
                for m in messages)
 
 
-async def complete(router: Router, messages: list[dict], tools: list[dict]):
+def router_or_none(settings: Settings) -> Router | None:
+    """For the running agent: without a model the screen, files and everything else must still work, so only
+    chat goes without (see complete)."""
+    try:
+        return build_router(settings)
+    except NoModel:
+        return None
+
+
+async def complete(router: Router | None, messages: list[dict], tools: list[dict]):
     """Streaming completion. Yields LiteLLM stream chunks. A history with a screenshot goes only to models
     that can see images (a text-only fallback would reject the request)."""
+    if router is None:
+        raise NoModel("No AI model is set up on this computer yet.")
     return await router.acompletion(
         model=VISION_GROUP if has_image(messages) else MODEL_GROUP, messages=messages, tools=tools,
         tool_choice="auto", stream=True,  # temperature etc. come from each deployment (provider_params)

@@ -3,7 +3,7 @@ import { LINKS } from '../links';
 
 // The only thing to install: Lapwing on each computer you want to reach. Everything else is the website.
 const COMPUTER = [
-  { label: 'Mac', href: LINKS.macDownload, detail: 'Apple silicon · 238 MB' },
+  { label: 'Mac', href: LINKS.macDownload, detail: 'Apple silicon · 250 MB' },
   { label: 'Windows', href: LINKS.windowsDownload, detail: '64-bit · 254 MB' },
 ];
 

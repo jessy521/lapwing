@@ -6,7 +6,7 @@ import { install } from './install'
 import { Confirm } from './Dialog'
 import { browserName } from './pair'
 import { type Theme, prefs } from './prefs'
-import { forgetEverything, identity } from './store'
+import { clientIdFor, computerKeys, forgetEverything } from './store'
 
 const THEMES: [Theme, string][] = [
   ['system', 'Automatic'],
@@ -19,15 +19,11 @@ export default function Settings() {
   const p = useSyncExternalStore(prefs.subscribe, prefs.get)
   const inst = useSyncExternalStore(install.subscribe, install.get)
   const { rows } = useSyncExternalStore(computers.subscribe, computers.get)
-  const [clientId, setClientId] = useState('')
+  const [ids, setIds] = useState<Record<string, string>>({})
   const [confirmForget, setConfirmForget] = useState(false)
   const [permission, setPermission] = useState(() =>
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
   )
-
-  useEffect(() => {
-    identity().then((me) => setClientId(me.id), () => setClientId(''))
-  }, [])
 
   async function setNotifications(on: boolean) {
     prefs.set({ notifications: on })
@@ -37,6 +33,15 @@ export default function Settings() {
   }
 
   const paired = (rows ?? []).filter((r) => r.paired)
+  const pairedIds = paired.map((c) => c.id).join()
+  useEffect(() => {
+    void Promise.all(
+      pairedIds.split(',').filter(Boolean).map(async (id) => {
+        const c = await computerKeys(id)
+        return [id, c ? await clientIdFor(c) : ''] as const
+      }),
+    ).then((l) => setIds(Object.fromEntries(l)), () => setIds({}))
+  }, [pairedIds])
 
   return (
     <div className="page settings">
@@ -47,13 +52,6 @@ export default function Settings() {
         <div className="row">
           <div className="label">Name on your computers</div>
           <div className="value">{browserName()}</div>
-        </div>
-        <div className="row">
-          <div className="label">
-            Browser id
-            <div className="sub">How your computers' Lapwing panels and logs refer to it.</div>
-          </div>
-          <div className="value mono selectable">{clientId || '…'}</div>
         </div>
         <div className="row">
           <div className="label">Account</div>
@@ -70,7 +68,15 @@ export default function Settings() {
             <div className="row" key={c.id}>
               <div className="label">
                 {c.name}
-                <div className="sub">{osName(c.os)}</div>
+                <div className="sub">
+                  {osName(c.os)}
+                  {ids[c.id] && (
+                    <>
+                      {' · its logs call this browser '}
+                      <span className="mono selectable">{ids[c.id]}</span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           ))

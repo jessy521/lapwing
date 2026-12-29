@@ -16,13 +16,13 @@ import { connection, describe as describeQuality, QUALITY_TEXT, type Sample } fr
 import { type ControlState, ScreenLink } from './screen'
 import { allows, SessionState } from './chatState'
 import { ControlSocket, type Message } from './socket'
-import { computers, thumbChanged } from './computers'
+import { computers, forget, thumbChanged } from './computers'
 import { isTouch, usePhone } from './device'
 import { Confirm, Dialog } from './Dialog'
 import { ModelsDialog } from './ModelsDialog'
 import { PairDialog } from './PairDialog'
 import { TouchView } from './TouchView'
-import { computerKeys, forgetComputer, identity, saveThumb } from './store'
+import { clientIdFor, computerKeys, saveThumb } from './store'
 
 const SOUND = 'lapwing.sound'
 const CHAT = 'lapwing.chatOpen'
@@ -308,7 +308,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
 
     async function open() {
       if (guest) return openGuest(guest)
-      const [stored, me, list] = await Promise.all([computerKeys(deviceId), identity(), devices().catch(() => [])])
+      const [stored, list] = await Promise.all([computerKeys(deviceId), devices().catch(() => [])])
       if (cancelled) return
       const dev = list.find((d) => d.id === deviceId)
       setName(dev?.name || stored?.name || 'Computer')
@@ -322,7 +322,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
         setSleep({ asleep: !!dev.asleep, wakeAt: dev.wake_at ?? null, error: '' })
       }
       else setPhase('connecting')
-      keys.current = new PairKeys(stored.keys, deviceId, me.id)
+      keys.current = new PairKeys(stored.keys, deviceId, await clientIdFor(stored))
       const s = new ControlSocket(() => socketUrl(deviceId), keys.current, {
         onConnection: (up) => {
           if (!up) return
@@ -330,7 +330,7 @@ export default function Session({ deviceId, guest }: { deviceId: string; guest?:
           void s.send('stream.start', {})
         },
         onRejected: () => {
-          void forgetComputer(deviceId)
+          void forget(deviceId)
           setPhase('unpaired')
           setNote('This computer no longer knows this browser (it was removed there). Pair it again from Lapwing on the computer.')
         },
