@@ -40,14 +40,21 @@ function measure() {
   }
 }
 
+/** How far down the visible part of the page starts. With the on-screen keyboard open, at most as far as the part
+ * it covers; anything beyond that is iOS bouncing the page at its end (it reports the bounce here too), and following
+ * it would move the page against the finger. */
+export const visibleTop = (offsetTop: number, visibleHeight: number, layoutHeight: number) =>
+  Math.round(Math.min(Math.max(offsetTop, 0), Math.max(layoutHeight - visibleHeight, 0)))
+
 /** iOS slides the on-screen keyboard over the page instead of shrinking it, so the visible part is given to the
  * stylesheet as --vvh (height) and --vvt (how far down it starts). */
 function visible() {
   const v = window.visualViewport
   if (!v) return
-  const s = document.documentElement.style
-  s.setProperty('--vvh', `${Math.round(v.height * v.scale)}px`)
-  s.setProperty('--vvt', `${Math.round(v.scale > 1.01 ? 0 : v.offsetTop)}px`)
+  const root = document.documentElement
+  const height = v.height * v.scale
+  root.style.setProperty('--vvh', `${Math.round(height)}px`)
+  root.style.setProperty('--vvt', `${v.scale > 1.01 ? 0 : visibleTop(v.offsetTop, height, root.clientHeight)}px`)
 }
 
 export function watchDevice() {

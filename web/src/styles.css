@@ -431,7 +431,9 @@ h1.brand { font-size: 22px; margin: 0 0 6px; }
   --bad: #ffb4ab; --bad-bg: #93000a; --bad-text: #ffdad6;
 }
 [data-touch] button { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-[data-touch] body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+/* no bounce of the whole page past its ends: Safari takes this from <html> only, not from <body> */
+[data-touch] { overscroll-behavior: none; }
+[data-touch] body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 /* iOS zooms the page into any field with smaller text */
 [data-touch] input:not([type=checkbox], [type=radio]), [data-touch] textarea { font-size: 16px; }
 
